@@ -18,6 +18,7 @@ Image generation, video generation and image/video editing with GPT Image, Nano 
 
 > Rebuild this video as an editable project: `<link>`
 
+- **Web app**: shuut is also a web app at https://shuut.ai for desktop and phone browsers, with the same credit balance and prices; this repository connects shuut to AI assistants
 - **Server**: `https://shuut.ai/mcp` (Streamable HTTP, OAuth sign-in with your shuut account; the MCP server takes no API keys)
 - **Billing**: credits come from one-time credit packs or a monthly plan (Starter, Plus or Ultra); each plan includes a monthly credit balance. Current prices are on shuut.ai
 - **Developer API**: for your own code there is also a REST API with API keys — docs at https://shuut.ai/developers, OpenAPI at https://shuut.ai/v1/openapi.json. It uses the same balance and prices as the MCP server
