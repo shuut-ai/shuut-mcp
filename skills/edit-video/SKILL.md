@@ -19,7 +19,7 @@ description: Edit an existing video with shuut - swap people, outfits, objects o
 3. Only when the user asks for the price first or sets a budget: call it with `dry_run: true` (see the price-check skill). Edit tools that quote started seconds show an upper bound and refund the difference after the job.
 4. Call it for real (it charges at once; inputs over a limit such as length, size or resolution are refused before anything is charged), then `jobs_wait` until done.
 
-To cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, no `dry_run`, saved at once): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill).
+To cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill).
 
 Call `swap_find_people` first; once it returned the person p1:
 

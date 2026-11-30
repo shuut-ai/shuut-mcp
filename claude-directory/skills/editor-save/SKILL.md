@@ -29,14 +29,14 @@ Auto-save is a setting of the user's shuut account. It is on by default, and the
 ### Where it goes
 
 - A new project goes to the user's personal space: leave out `space` and `folder`.
-- Work for a team, a brand or a client (an ad, reel or video for a brand the user works on): first call `editor_folders` with `action` "list" and no `space`. It lists the personal and the team folders (a team folder has `space` "team"); with no team folders listed, save to the personal space. If a team folder is for that brand or client, pass its name exactly as listed, in the language it is written in (for example `["누오라"]` for a Nuora reel when the list has "누오라"), with `space` "team"; never translate it, respell it or make a second folder for the same brand. Only when no listed folder fits, use the brand or client name as the user wrote it; a missing folder is created. Without a team a team save is refused with no_team: save to the personal space.
+- Work for a team, a brand or a client (an ad, reel or video for a brand the user works on): first call `editor_projects_list` with `folders: true` and no `space` (a read; no approval needed). It lists the personal and the team folders (a team folder has `space` "team"); with no team folders listed, save to the personal space. If a team folder is for that brand or client, pass its name exactly as listed, in the language it is written in (for example `["누오라"]` for a Nuora reel when the list has "누오라"), with `space` "team"; never translate it, respell it or make a second folder for the same brand. Only when no listed folder fits, use the brand or client name as the user wrote it; a missing folder is created. Without a team a team save is refused with no_team: save to the personal space.
 - A folder the user named: pass it as `folder` (with `space` "team" if it is a team folder).
 - Saving a project again keeps it where it is: `space` and `folder` count only for a new project, and `location` in the result says where it is. To move it, call `editor_project_update` with its `project_id`, `action` "move", `space` and `folder`.
 
-Example arguments for `editor_folders`:
+Example arguments for `editor_projects_list`:
 
 ```json
-{ "action": "list" }
+{ "folders": true }
 ```
 
 Example arguments for `editor_save`:
@@ -73,7 +73,7 @@ After saving, read `sources` in the result: it lists what became separate (capti
 
 `media`: `{ "key": "<file_id or upload_id>" }` or `{ "key": { "file_id": "…", "role": "voice" } }`. Roles: `source`, `voice`, `music`, `sfx`, `overlay`, `reference` (labels only — the spec decides placement). `canvas` `{width, height}` (480-3840) and `fps` (23.976, 24, 25, 29.97, 30, 50, 59.94, 60) are project settings; without `canvas` the project follows the first shot.
 
-The server checks every field (names, values, LUT text, fonts) before saving; a wrong field returns an invalid-input error with its path and the allowed values, and nothing is saved. Fix only that field and call again with a new `idempotency_key`.
+The server checks the spec the way the editor builds it (names, values, colors, LUT text, fonts, and timing: overlapping shots, ends before starts, `out` past a source's length) before saving; mistakes return an invalid-input error with `path`, `errors` (up to 8) and, when exactly one close name fits, `fix`, and nothing is saved. Fix those fields and call again with a new `idempotency_key`. Results say `checked: "timeline"` when timing was fully checked, or `checked: "fields"` when part waits until the project opens (a file still uploading, a GIF or WebP, or no `fps` given and the timing fits only another frame rate).
 
 Example arguments for `editor_save`:
 
@@ -139,9 +139,9 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 - An SRT/ASS file is not accepted as a file: turn each cue into a caption item (text and times; style in `spec.style`).
 
 **Sound** (`amix`, `adelay`, `sidechaincompress`, `loudnorm`):
-- Voice → `audio` (`at`, `in`, `out`, `volume_db: -3`, `fade_in: 0.2`, `fade_out: 0.5`, `eq`, `duck_trigger: true`). Music → `bgm` with `duck_under_vo_db: -12` (sidechain ducking, usually −10…−14). Sound-effect files → more `audio` items (role `sfx`); `sfx` only takes a public https URL in `sound`.
+- Voice → `audio` (`at`, `in`, `out`, `volume_db: -3`, `fade_in: 0.2`, `fade_out: 0.5`, `eq`, `duck_trigger: true`). Music → `bgm` with `duck_under_vo_db: -12` (sidechain ducking, usually −10…−14). Sound effects → `sfx` (`sound`: a built-in name or a public https URL, or `media`: an uploaded file's key).
 - `amix` without `normalize=0` divides by N: add `−20·log10(N)` dB to each, or use `master {normalize: -14}` (loudnorm).
-- Audio items have no speed or reverse: bake `atempo`/`areverse` into that one stem file.
+- `atempo` → the audio item's `speed`. There is no reverse: bake `areverse` into that stem file.
 - To use a video's sound only, put the video's key in `audio[].media`.
 
 **Overlays** (`overlay`, PNG, alpha WebM) → `overlays` `{media, at, to, x, y, width, height, anchor, opacity, rotation, z, loop, muted, animation}`. `x`/`y` are canvas px from **the top-left** (`anchor: "center"` to place by the middle). An overlay video shown with `enable='between(t,A,B)'` and no setpts starts at its own second A: pass `in: A`. Overlay video sound is off unless `muted: false`.
@@ -150,25 +150,27 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 
 ## 5. Change a saved project
 
-**Every time you save the same video again, start from your own previous spec, change only what changed and send the whole spec.** An item you leave out is deleted.
+**Every time you save the same video again, start from your own previous spec, change only what changed and send the whole spec.** An item you leave out is deleted. For a small change send only that with `spec_patch` (step 2).
 
-1. Keep the `spec` you sent last time. If you no longer have it, `editor_project_get {project_id, include_spec: true}` returns `revision`, `spec` (with the user's editor changes), `media_keys` and `fonts`. Long caption lists come in pages (`spec.captions_page`): while `next_offset` is set, call again with `captions_offset: next_offset` and append each page's `spec.captions`, then remove `captions_page`. A spec that still has `captions_page` is refused, because one page alone would delete the other captions. `spec_too_large` means the spec does not fit in one result: rebuild it from your own copy, or have the user edit at `open_url`.
-2. Call `editor_save {project_id, key, spec, media?, idempotency_key}` with that full spec, changed where needed. Keys from `media_keys` and saved `fonts` still work; pass only new files. `base_revision` is optional.
-3. The user's hand edits are kept: the editor compares your spec with your previous save and applies only the fields you changed, so fields the user changed in the editor stay as they are. An item the user deleted stays deleted unless you changed it. An item you removed from your spec is deleted; if the user had edited it, the editor tells them how many.
+1. Keep the `spec` you sent last time. If you no longer have it, `editor_project_get {project_id, include_spec: true}` returns `revision`, `spec` (with the user's editor changes), `media_keys` and `fonts`. Long caption lists come in pages (`spec.captions_page`): while `next_offset` is set, call again with `captions_offset: next_offset` and append each page's `spec.captions`, then remove `captions_page` (a spec with it is refused: one page alone would delete the other captions). `spec_too_large`: rebuild from your own copy, or have the user edit at `open_url`. `detail: "outline"` gives one line per item (id, kind, times, text start), `items: [ids]` whole items, `range {start, end}` the items in that window — parts only: never save a spec rebuilt from them.
+2. Call `editor_save {project_id, key, spec, media?, idempotency_key}` with that full spec, changed where needed, or `editor_save {project_id, spec_patch, idempotency_key}` with `spec_patch` = `set` (items `{id, text: "…"}`), `remove` (ids like "C3") and `add` (new items by list, like captions), applied by id to the current spec (with the user's edits; `set` changes only the fields given, a partial `style` too). An unknown id error means that item is gone (the user deleted it; `ids` lists the current ones); items the user added in the editor cannot be removed (ask the user). `spec_stale`: the user's last editor save has not reached the server yet. Keys from `media_keys` and saved `fonts` still work; pass only new files. `base_revision` is optional.
+3. The user's hand edits are kept: the editor applies only the fields you changed, so fields the user changed stay. An item the user deleted stays deleted unless you changed it. An item you removed from your spec is deleted even if the user edited it (`changes.removed_user_edited` names those); an item the user added stays even if you leave it out (`changes.kept_user_added`). `user_changes` (save result and `include_spec`) lists what the user changed in the editor since your last opened save; `null` means not known yet.
 4. `stale` (409) only comes with `base_revision`: the project changed after it. Nothing was overwritten. Read it again and resend.
 5. Without `project_id`, send every file the spec uses again (keys from earlier saves are only kept with `project_id`).
 
 ## 6. Export (MP4, WebM, GIF, M4A, WAV)
 
-- `editor_export {project_id, idempotency_key}` renders the project's current revision on the server into a user file (`export.file_id`, signed `export.url`). If `done` is false, call `editor_task_wait {task_id}`.
+- `editor_export {project_id, idempotency_key}` renders the project's current revision on the server into a user file (`export.file_id`, signed `export.url`). If `done` is false, call `editor_task_wait {task_id}`. Each call waits at most 35-40 s; if a call is cut off before it answers, call `editor_export` again with the same `idempotency_key`: it returns the same task (a new key starts a second export, refused as busy).
 - `format`: mp4 (default; H.264 + AAC, captions burned in), webm (VP9 + Opus; `transparent: true` drops the background), gif (silent loop; 480 px long side and 10 fps by default) or m4a / wav (sound only).
 - `range {start, end}`: seconds on the timeline, to export only that part.
 - `fps`: omit for the project fps (gif 10, at most 30).
 - A lower `height` or `quality` does not make it faster, but keeps a long export under the file limit (100 MB video, 20 MB GIF or sound); to fit the time limit use `range` or a lower `fps`. `height` is the output's vertical size in px, not the '1080p' short side: omit it for the project size (1080×1920 exports at 1920); `height: 1080` on a 9:16 project gives 608×1080 and a warning.
 - The server renders every frame at the project size without a GPU: the longest export is about 38 s of 1080×1920 at 30 fps, and about 115 s at 10 fps with `height` 720 (at full size and high quality the file limit comes first, near 84 s). A longer one is refused with the length that fits: shorten the `range` or lower the `fps` (for the file limit also the height or quality), or tell the user to export in the editor (it uses their device).
-- Exports are free but limited per day, one at a time per user (a second export while one runs is refused as busy: wait for the first). Rendering takes minutes, not seconds, even for a short video: tell the user before you start and keep calling `editor_task_wait`. Saving never needs an export.
+- Exports are free but limited per day, one at a time per user (a second export while one runs is refused as busy: wait for the first). Rendering takes about a minute for a 5 s 1080×1920 video and several minutes for 30 s (`eta_seconds`): tell the user before you start and keep calling `editor_task_wait`. Saving never needs an export.
 
 ## 7. Results
 
-- `project_id` (keep it for the next save of this video), `revision`, `open_url`, `sources` (what became separate), `warnings` (things the spec could not carry — tell the user only if it matters).
-- The same `idempotency_key` returns the same answer; use a new key for a new save.
+- `project_id` (keep it for the next save of this video), `revision`, `open_url`, `sources` (what became separate; `fonts.default` 1 = captions use the editor's default font), `warnings` (things the spec could not carry — tell the user only if it matters).
+- The same `idempotency_key` returns the same answer (with only a new `name`, it renames); different input with the same key is refused: use a new key for a new save.
+- Check: `dry_run: true` saves nothing and returns `would` (create, update, rename or unchanged) and `changes` (added, changed with fields, removed, and removed items the user had edited; long lists are cut to the first ids with counts). Results list `checks` when something may be off without blocking (gaps, captions past the end, overlaps…): fix the ones you did not mean. To look at frames, call `editor_preview`.
+- `build_error` in `editor_project_get`: the user opened the project and the editor could not build it; fix that `path` (no path: check the spec against these rules; missing files: upload them again) and save again.

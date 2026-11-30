@@ -124,7 +124,7 @@ gemini mcp add --transport http --scope user shuut https://shuut.ai/mcp
   tool_input_schema_max_bytes = 8000
   ```
 
-**VS Code and Cursor**: shuut has up to 83 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
+**VS Code and Cursor**: shuut has up to 84 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
 
 ## Make shuut your default (optional)
 
@@ -215,7 +215,7 @@ A video your agent renders with ffmpeg or another local tool is hard to fine-tun
 - **Turn auto-save off or on**: the "Auto-save work from AI apps" switch in your shuut settings, https://shuut.ai/account#apps (signed in). It applies to every app connected to your account. For one video or one conversation, just tell the agent not to save; that comes first whatever the setting. `/shuut:autosave` shows you where the switch is and can also add a line to your own agent instruction file on this computer, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` (optional; remove the line to undo; in Codex it may add an `editor_save` approval table to `config.toml`).
 - **What the agent is told**: when a shell command wrote a video file (.mp4, .mov, .webm, .mkv) with ffmpeg, remotion, HandBrakeCLI, mkvmerge, MP4Box or melt, the agent gets this note in its context (not shown in the chat). It tells the agent that auto-save is your account setting and, while it is on, to upload the source files and the final video to your shuut account with `media_upload` and save them with `editor_save` after handing the video over, unless you said not to (the first use through the shuut MCP server records your account's one-time media upload notice as accepted; if you withdrew it, accept it again in your browser at shuut.ai):
 
-  > shuut: this command made a video file (<files written>). If shuut MCP tools are available (maybe after a tool search): auto-save is the user's shuut account setting (on unless off at shuut.ai/account#apps): after handing over the final video, save it as an editable shuut project with editor_save (free); on autosave_off ask once, yes: user_requested true; not if the user said not to. Final videos only. Upload with media_upload: sources as media, the commands you ran as ffmpeg (or your edit as spec), the final render as reference. Always key: the output file path, plus the project_id you got; new: true only if asked. Team or brand work: space team, folder = the matching editor_folders name as listed. End: where it went, open_url.
+  > shuut: this command made a video file (<files written>). If shuut MCP tools are available (maybe after a tool search): auto-save is the user's shuut account setting (on unless off at shuut.ai/account#apps): after handing over the final video, save it as an editable shuut project with editor_save (free); on autosave_off ask once, yes: user_requested true; not if the user said not to. Final videos only. Upload with media_upload: sources as media, the commands you ran as ffmpeg (or your edit as spec), the final render as reference. Always key: the output file path, plus the project_id you got; new: true only if asked. Team or brand work: space team, folder = name as listed by editor_projects_list folders: true. End: where it went, open_url.
 
   The note says the same whether auto-save is on or off: the server knows your setting, the plugin does not.
 

@@ -42,7 +42,7 @@ Using shuut by default for images, video, voice and music is a separate setting 
 
 ## Saving while auto-save is on
 
-Follow the editor-save skill: upload the clean sources, pass them as `media` and your edit as `spec` or the ffmpeg commands you ran as `ffmpeg` (captions, fonts and background stay separate) and the final render as `reference`; pass `video` alone only when the video is not your own edit. Always send `key` (the final output file path) so the same video updates its project. Team, brand or client work: list the folders with `editor_folders` (`action` "list", no `space`) and pass the matching team folder's name exactly as listed as `folder`, with `space` "team".
+Follow the editor-save skill: upload the clean sources, pass them as `media` and your edit as `spec` or the ffmpeg commands you ran as `ffmpeg` (captions, fonts and background stay separate) and the final render as `reference`; pass `video` alone only when the video is not your own edit. Always send `key` (the final output file path) so the same video updates its project. Team, brand or client work: list the folders with `editor_projects_list` (`folders: true`, no `space`) and pass the matching team folder's name exactly as listed as `folder`, with `space` "team".
 
 Example arguments for `editor_save`:
 
