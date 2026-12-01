@@ -1,9 +1,11 @@
 ---
 name: edit-video
-description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have.
+description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project.
 ---
 
 # Edit an existing video
+
+Two kinds of edit: this skill changes the picture or sound itself with a model (paid). Cutting and arranging (trims, silences, captions, color, speed, transitions, a 9:16 version) is free in the Edit Studio, except automatic captions (transcription credits): an existing shuut project goes to the edit-project skill (`editor_state`, then one `editor_run` plan), a new edit from files to the editor-save skill (`editor_save`).
 
 1. Get a `file_id` for the video (see the upload skill), or use the `file_id` of a video you generated.
 2. Pick the tool:
@@ -19,7 +21,7 @@ description: Edit an existing video with shuut - swap people, outfits, objects o
 3. Only when the user asks for the price first or sets a budget: call it with `dry_run: true` (see the price-check skill). Edit tools that quote started seconds show an upper bound and refund the difference after the job.
 4. Call it for real (it charges at once; inputs over a limit such as length, size or resolution are refused before anything is charged), then `jobs_wait` until done.
 
-To cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill).
+To cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill). To change a project that already exists, read it once with `editor_state` and send the change as one `editor_run` plan instead: it runs live in the user's open editor tab when there is one and is undone with its `undo_token` (see the edit-project skill).
 
 Call `swap_find_people` first; once it returned the person p1:
 

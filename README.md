@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://shuut.ai">shuut.ai</a> · <a href="https://shuut.ai/mcp">Setup guide</a> · <a href="#install">Install</a> · <a href="#versions-and-updates">Updates</a> · <a href="#example-one-video-start-to-finish">Example</a> · <a href="#skills">Skills</a> · <a href="#subagents">Subagents</a>
+  <a href="https://shuut.ai">shuut.ai</a> · <a href="https://shuut.ai/mcp">Setup guide</a> · <a href="#install">Install</a> · <a href="#versions-and-updates">Updates</a> · <a href="#example-one-video-start-to-finish">Example</a> · <a href="#edit-with-claude-code-codex-and-chatgpt">Edit</a> · <a href="#skills">Skills</a> · <a href="#subagents">Subagents</a>
 </p>
 
 Image generation, video generation and image/video editing with GPT Image, Nano Banana, Seedream image generation, Seedance video generation, Kling and Veo: product shots, ads and avatars. Also voice, music and captions. Billed to your shuut credits. 1 credit = 1 US cent, same prices as the shuut app. Paid tools run at once; with `dry_run: true` they return the exact price without spending, and `max_spend_credits` caps a call.
@@ -22,7 +22,7 @@ Image generation, video generation and image/video editing with GPT Image, Nano 
 - **Server**: `https://shuut.ai/mcp` (Streamable HTTP, OAuth sign-in with your shuut account; the MCP server takes no API keys)
 - **Billing**: credits come from one-time credit packs or a monthly plan (Starter, Plus or Ultra); each plan includes a monthly credit balance. Current prices are on shuut.ai
 - **Developer API**: for your own code there is also a REST API with API keys — docs at https://shuut.ai/developers, OpenAPI at https://shuut.ai/v1/openapi.json. It uses the same balance and prices as the MCP server
-- **Skills**: 15 step-by-step workflows (`skills/`), also served by the server itself
+- **Skills**: 16 step-by-step workflows (`skills/`), also served by the server itself
 - **Subagents**: 2 helpers (Ad director, Variant runner) for Claude Code, GitHub Copilot CLI, VS Code, Cursor and Codex; the ones that spend make the job right away, or quote with `dry_run` first and create only after you approve the price when you ask to see it or set a budget
 - **One folder for every host**: this repository's root is the plugin (Claude Code, GitHub Copilot CLI, VS Code agent plugins, Cursor, Gemini CLI, Codex)
 - This repository is generated from the shuut source; edits here are overwritten.
@@ -172,6 +172,20 @@ Ask your agent, for example:
 
 The agent follows the `promo-video` skill: `media_upload` for local files, `generate_audio` (voice, music, sound effects) or `voice_clone_create` (your own voice, with your consent), `avatar_video_create`, `generate_video` / `generate_image`, then `editor_save` (cuts, transitions, captions, logo, blurred background) and `editor_export` for the MP4. Paid steps charge your credits as they run; because this request asks for the total first, the agent prices them with `dry_run` and waits for your OK (without that, it makes them right away). Editing, saving and exporting are free. A video the agent edited with ffmpeg or another tool is saved with `editor_save` too (auto-save is on by default; `/shuut:autosave` turns it off), so you can keep editing it in the shuut editor; making the same video again updates that project instead of adding a new one.
 
+## Edit with Claude Code, Codex and ChatGPT
+
+Your agent can change a project in the shuut Edit Studio the way you would by hand, with the editor's own tools: cuts, silence and filler-word jump cuts, cuts on the beat, captions and caption styles, color, LUTs, speed ramps, transitions, 9:16 versions and files for Final Cut Pro or DaVinci Resolve. It reads the project once with `editor_state`, sends the whole change as one `editor_run` plan (one undo), and checks the frames with `editor_preview`. With the project open in the editor in your browser you watch every change happen; otherwise the shuut server's editor does it and saves a new revision. Editing is free; automatic captions use transcription credits. Ask, for example:
+
+> In my shuut project "Cafe vlog", cut the silences and the "um"s, add big yellow captions, and show me the cuts.
+
+> Make three 30-second 9:16 shorts with captions from the best moments of my shuut project "Interview 1201".
+
+> Make my latest shuut edit warmer, put a short dissolve between all clips, then give me an FCPXML for Final Cut Pro.
+
+- **Claude Code and Codex CLI**: the agent asks once whether to open the editor in your browser so you can watch; say no and it keeps editing on the server. `/shuut:edit-project` runs the steps.
+- **Codex in the ChatGPT desktop app**: the agent asks once whether to keep the editor open in Codex's built-in browser next to the conversation (sign in to shuut there once); close it and the agent keeps editing on the server.
+- **claude.ai, Claude Desktop and ChatGPT**: the editor opens as a window in the conversation; tap a clip or caption to point the agent at it.
+
 ## Skills
 
 | Skill | Command | When it is used |
@@ -180,7 +194,8 @@ The agent follows the `promo-video` skill: `media_upload` for local files, `gene
 | `make-image` | `/shuut:make-image` | Generate images with shuut (GPT Image, Nano Banana, Seedream and other image models) from a text prompt and optional reference images. Use when the user asks to create, draw or render a picture, poster, product shot or illustration. |
 | `make-video` | `/shuut:make-video` | Generate videos with shuut (Seedance, Kling, Veo and other video models) from text, a first frame, first and last frames, or reference images, and extend clips. Use when the user asks to create, animate or extend a video. |
 | `edit-photo` | `/shuut:edit-photo` | Edit an existing image with shuut - fill or erase a masked area, cut out the background, expand to a new ratio, relight, change the camera angle, replace text, upscale to 4K, split into layers, retouch skin, make a sheet of alternate shots, or try a garment on a person. Use when the user wants to change a photo they already have. |
-| `edit-video` | `/shuut:edit-video` | Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have. |
+| `edit-video` | `/shuut:edit-video` | Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project. |
+| `edit-project` | `/shuut:edit-project` | Change an existing shuut Edit Studio project with the editor's own tools, the way a person edits by hand - cuts, silence and filler jump cuts, beat cuts, auto captions and caption styles, color, LUTs, speed ramps, transitions, 9:16 short videos from a long video, clips into a gap, NLE files (FCPXML, OTIO, EDL), SRT - live in the user's open editor tab or on the server, with frame checks and one-step undo. Use when the user wants to edit, fix, trim, restyle or reformat a video project they already have in shuut, or pastes an 'edit this shuut project' request. |
 | `voice-music` | `/shuut:voice-music` | Make voice-overs, multi-speaker dialogue, background music and sound effects with shuut, clone the user's own voice, or score and dub an existing video. Use when the user asks for narration, text to speech, a voice, their own voice, music, a jingle, a sound effect or captions timing. |
 | `product-ad` | `/shuut:product-ad` | Turn a product photo into ad creative with shuut - clean cut-outs, styled product shots, finished ad images with headline and CTA, ad copy, claim screening, translation, and an animated product video. Use when the user wants ads, product shots or marketing images for a product. |
 | `batch` | `/shuut:batch` | Run many shuut generations or edits at once - several images, videos, audio clips, cut-outs or product shots in one call - and collect all results. Use when the user asks for variations, a set of ads, many clips or bulk work. |
