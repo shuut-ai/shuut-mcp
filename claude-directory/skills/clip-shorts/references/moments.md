@@ -1,6 +1,6 @@
 # Picking and adjusting moments by hand
 
-The `shorts` job picks moments itself. Read this when the user names a moment ("the part where he crashes the plane"), wants a clip longer or shorter, or asks why a moment was left out.
+You pick the moments when a `shorts` job waits at stage awaiting_selection (SKILL.md step 3): use "What makes a moment work" below with the pack's `head.rules`. Started with `select` "server", the job picks them itself. Read this also when the user names a moment ("the part where he crashes the plane"), wants a clip longer or shorter, or asks why a moment was left out.
 
 ## Where a short can start and end
 
@@ -34,7 +34,7 @@ The `shorts` job picks moments itself. Read this when the user names a moment ("
 
 - One concept with one example, or one tip with its result.
 - Avoid "on the previous slide", slide numbers, "we'll see in a minute", and Q&A that needs the question repeated.
-- A screen recording is framed whole (fit) so text stays readable; ask the user before cropping into a slide.
+- A screen recording is framed whole (fit) so text stays readable; crop into a slide only when the user asked for it.
 
 ## Explaining what was left out
 
