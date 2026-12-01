@@ -161,7 +161,7 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 ## 6. Export (MP4, WebM, GIF, M4A, WAV)
 
 - `editor_export {project_id, idempotency_key}` renders the project's current revision on the server into a user file (`export.file_id`, signed `export.url`). If `done` is false, call `editor_task_wait {task_id}`. Each call waits at most 35-40 s; if a call is cut off before it answers, call `editor_export` again with the same `idempotency_key`: it returns the same task (a new key starts a second export, refused as busy).
-- `format`: mp4 (default; H.264 + AAC, captions burned in), webm (VP9 + Opus; `transparent: true` drops the background), gif (silent loop; 480 px long side and 10 fps by default) or m4a / wav (sound only).
+- `format`: mp4 (default; H.264 + AAC, captions burned in), webm (VP9 + Opus; `transparent: true` drops the background), gif (silent loop; 480 px long side and 10 fps by default) or m4a / wav (sound only). Also srt / vtt (a caption file) and fcpxml / otio / edl (the cut for another editing app: Final Cut Pro, OpenTimelineIO, CMX3600): built at once from the edit, no render, free; small files come back as `export.content`.
 - `range {start, end}`: seconds on the timeline, to export only that part.
 - `fps`: omit for the project fps (gif 10, at most 30).
 - A lower `height` or `quality` does not make it faster, but keeps a long export under the file limit (100 MB video, 20 MB GIF or sound); to fit the time limit use `range` or a lower `fps`. `height` is the output's vertical size in px, not the '1080p' short side: omit it for the project size (1080×1920 exports at 1920); `height: 1080` on a 9:16 project gives 608×1080 and a warning.
