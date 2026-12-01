@@ -71,7 +71,7 @@ After saving, read `sources` in the result: it lists what became separate (capti
 
 ## 4. The spec
 
-`media`: `{ "key": "<file_id or upload_id>" }` or `{ "key": { "file_id": "…", "role": "voice" } }`. Roles: `source`, `voice`, `music`, `sfx`, `overlay`, `reference` (labels only — the spec decides placement). `canvas` `{width, height}` (480-3840) and `fps` (23.976, 24, 25, 29.97, 30, 50, 59.94, 60) are project settings; without `canvas` the project follows the first shot.
+`media`: `{ "key": "<file_id or upload_id>" }` or `{ "key": { "file_id": "…", "role": "voice" } }`. Roles: `source`, `voice`, `music`, `sfx`, `overlay`, `reference` (labels only — the spec decides placement). `canvas` `{width, height}` (480-3840) and `fps` (23.976, 24, 25, 29.97, 30, 50, 59.94, 60) are project settings; without `canvas` a new project follows the first shot. Saving the same project again (`spec_patch`, or a whole spec with `project_id` or the same `key`) keeps its `canvas`, `fps` and `background` unless you send new ones.
 
 The server checks the spec the way the editor builds it (names, values, colors, LUT text, fonts, and timing: overlapping shots, ends before starts, `out` past a source's length) before saving; mistakes return an invalid-input error with `path`, `errors` (up to 8) and, when exactly one close name fits, `fix`, and nothing is saved. Fix those fields and call again with a new `idempotency_key`. Results say `checked: "timeline"` when timing was fully checked, or `checked: "fields"` when part waits until the project opens (a file still uploading, a GIF or WebP, or no `fps` given and the timing fits only another frame rate).
 
@@ -123,6 +123,7 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 | scale + pad letterbox | nothing (default fit) |
 | pad color | `background {"type":"color","color":"#ffffff"}` |
 | blurred 9:16 background (split + boxblur + overlay) | `background {"type":"blur","blur":30}` — don't add a blurred copy as a shot or overlay |
+| blurred fill on some scenes only | that `background` blur, and no `zoom` only on the shots that should fit: each shot gets its own blurred copy under it, a shot that covers the canvas hides it |
 | cover (scale increase + crop) | `zoom = max(cw/sw, ch/sh) / min(cw/sw, ch/sh)` (16:9 source in 9:16 = 3.1605) |
 | off-center crop after cover | that `zoom` + `pan {x, y}` (canvas px, center 0) |
 | `crop=w:h:x:y` | `crop {left: x/W, top: y/H, right: 1-(x+w)/W, bottom: 1-(y+h)/H}` or `{aspect: w/h}` |
@@ -136,15 +137,19 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 - Style keys: `fontFamily`, `fontSize`, `color`, `fontWeight` (1-1000), `fontStyle`, `textAlign`, `letterSpacing`, `lineHeight`, `wrapWidth`, `stroke {color, width}`, `background {color, cornerRadius, paddingX, paddingY, …}` (the box, pill or button behind text), `shadow {color, blur, offsetX, offsetY}`. Put shared style in `spec.style` once.
 - `drawtext fontfile=` → upload that file and pass it in `fonts` (section 3).
 - `*word*` in `text` highlights a word (`emphasis {color, scale}` for its look). `animation {in, out}` moves the whole caption; `text_animation {in: "typewriter"}` moves it letter by letter (`count-up` for numbers).
+- Short-form looks: `style: "hormozi"` (or `bold-pop`, `pill`, `one-word`, `clean`, `mrbeast`) with `karaoke {words}` from the transcript; the word highlight's mode, color and pop that `karaoke` leaves out come from the style. Karaoke mode `reveal` hides the words not said yet and colors the one being said.
 - An SRT/ASS file is not accepted as a file: turn each cue into a caption item (text and times; style in `spec.style`).
 
 **Sound** (`amix`, `adelay`, `sidechaincompress`, `loudnorm`):
 - Voice → `audio` (`at`, `in`, `out`, `volume_db: -3`, `fade_in: 0.2`, `fade_out: 0.5`, `eq`, `duck_trigger: true`). Music → `bgm` with `duck_under_vo_db: -12` (sidechain ducking, usually −10…−14). Sound effects → `sfx` (`sound`: a built-in name or a public https URL, or `media`: an uploaded file's key).
+- `sfx[].duration` cuts a sound to that length (from its start; it never stretches, longer than the sound fails). A profanity bleep: mute that word's span in the shot and add `{"sound": "bleep", "at": 12.34, "duration": 0.42}` (`bleep` is a 2 s 1 kHz tone).
 - `amix` without `normalize=0` divides by N: add `−20·log10(N)` dB to each, or use `master {normalize: -14}` (loudnorm).
 - `atempo` → the audio item's `speed`. There is no reverse: bake `areverse` into that stem file.
 - To use a video's sound only, put the video's key in `audio[].media`.
 
 **Overlays** (`overlay`, PNG, alpha WebM) → `overlays` `{media, at, to, x, y, width, height, anchor, opacity, rotation, z, loop, muted, animation}`. `x`/`y` are canvas px from **the top-left** (`anchor: "center"` to place by the middle). An overlay video shown with `enable='between(t,A,B)'` and no setpts starts at its own second A: pass `in: A`. Overlay video sound is off unless `muted: false`.
+- `crop` takes the same keys as a shot's `crop`; then `x`, `y`, `width`, `height` place the cropped part, stretched to that box: keep `width`/`height` equal to the cropped part's own ratio or faces stretch. A facecam strip from the same 1920x1080 video on top (the crop keeps 576x389 px, the box 1080x730, both about 1.48:1): `{"media": "src1", "in": 2, "at": 0, "to": 6, "crop": {"left": 0.02, "top": 0.62, "right": 0.68, "bottom": 0.02}, "x": 0, "y": 0, "width": 1080, "height": 730}`.
+- A built-in sticker instead of a file: `sticker` (an editor sticker id, e.g. `"emoji:face-with-tears-of-joy"`, `"emoji:fire"`) in place of `media`, with only `at`, `to`/`duration`, `x`, `y`, `width`, `height`, `anchor`, `opacity`, `rotation`, `z`, `animation`, `name`, `group`: `{"sticker": "emoji:face-with-tears-of-joy", "at": 3.1, "to": 4.3, "x": 760, "y": 300, "width": 220, "animation": {"in": "pop", "out": "fade-out"}}`. An unknown id fails with the closest ids.
 
 **Text already burned into a source** (a watermark, an old caption): there is no erase model. Crop it out (`crop`), cover it with a blurred copy (`overlays` item of the same clip with `effects [{"type":"blur"}]` and a `mask` over the text area), or put a new caption with a `background` box over it.
 
