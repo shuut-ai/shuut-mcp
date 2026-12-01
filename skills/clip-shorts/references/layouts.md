@@ -15,7 +15,7 @@ Every short is an editor project. Fix it with `editor_save` `{project_id, spec_p
 | `FX1`, `FX2` … | Built-in sound effects (`sfx` list, `sound` by name) |
 | `BEEP1`, `BEEP2` … | Bleeps over muted words (`sfx` list, `sound` "bleep" cut to the word with `duration`) |
 
-Fit scenes have no item of their own: the shot is shown whole and the project `background` blur fills the rest. Each shot's `label` is its layout ("track", "stack" …); bands are named "facecam" or "top". The outline (`detail: "outline"`) gives every item's time on the short, which you need for the patches below.
+Fit scenes have no item of their own: the shot is shown whole and the project `background` blur fills the rest. A short with no fit scene (all track, stack, split or full) has a plain black `background` instead, since nothing of it shows: when a fix leaves part of the frame empty (a scene changed to fit, a zoom below filling the height), pass `background` `{"type": "blur", "blur": 30}` in the same `editor_save`, or black bars show. Each shot's `label` is its layout ("track", "stack" …); bands are named "facecam" or "top". The outline (`detail: "outline"`) gives every item's time on the short, which you need for the patches below.
 
 ## Coordinates (1080x1920 canvas)
 
@@ -31,7 +31,7 @@ Fit scenes have no item of their own: the shot is shown whole and the project `b
 Shot `zoom` fills the height, `pan` keys follow the subject. Fixes:
 - Head cut at the side: move that shot's `pan` x toward the face (formula above), or set one fixed `{x, y}` for a still speaker.
 - Shaky or jumpy: replace the keys with one fixed `pan` for that shot, or fewer keys.
-- Two people, one cut off: change that scene to fit or split (start the job again with `layout` "split" or "fit" for that range if many scenes need it).
+- Two people, one cut off: change that scene to fit (in a short without fit scenes, add the blurred `background` above) or split (start the job again with `layout` "split" or "fit" for that range if many scenes need it).
 
 ### stack (facecam on top, gameplay below)
 

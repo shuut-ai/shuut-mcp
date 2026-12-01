@@ -48,7 +48,7 @@ Look at each frame for:
 - **Captions clear of mouths**: no caption over a mouth, chin or the facecam; never over the game's key action (the car, the target).
 - **Safe area**: no letter within 288 px of the top, 672 px of the bottom, 60 px of the left or 205 px of the right of a 9:16 short (at height 480 the sheet is a quarter scale: 72, 168, 15 and 51 px).
 - **Size**: spoken captions readable on a phone (cap height at least about 4% of the width); at most two lines and about four words.
-- **No black bars or empty frames**: every frame filled (blurred fill counts as filled); the first frame shows the moment, not black or a fade-in.
+- **No black bars or empty frames**: every frame filled (blurred fill counts as filled; a short without fit scenes has a black background, so a fix that leaves part of the frame empty needs the blurred `background`, `references/layouts.md`); the first frame shows the moment, not black or a fade-in.
 - **Hook title**: readable in the first frames, not over a face, not colliding with the first caption.
 - **Stickers**: an emoji sticker sits inside the safe area, not over a face, the facecam, the hook title or a caption (the job picks a free corner, but check it after moving captions or bands; `references/layouts.md` "Stickers").
 - **Speaker colors**: on a two-person short the second speaker's captions have another color (light blue, pink or green); a color that changes mid-sentence or follows the wrong person is worth a fix.
