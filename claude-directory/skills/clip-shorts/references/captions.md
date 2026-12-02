@@ -1,6 +1,6 @@
 # Captions, hook title and safe area
 
-Spoken captions are items `C1`, `C2` … (one to four words each, word-timed with `karaoke`), the hook title is `HOOK` (0-2.8 s, near the top). The shared look is in `spec.style` (a preset id plus size and wrap width). Patch single captions with `editor_save` `{project_id, spec_patch, idempotency_key}`; change the shared look by saving the whole spec (read it with `editor_project_get` `{project_id, include_spec: true}`, change `spec.style`, save it with the same `project_id` and `key`). Switching to the boxed `pill` look: also change speaker-colored captions' `style` color from `#7FE3FF`, `#FFB4E1`, `#B8FF8A` to the darker `#0B5FC4`, `#B0124F`, `#246B29` (light colors are unreadable on its white box), and back when you leave `pill`.
+Spoken captions are items `C1`, `C2` … (one to four words each, five when a lone word joins its neighbour, broken between phrases rather than after "a"/"the"/"of" or before 수·것·때; word-timed with `karaoke`), the hook title is `HOOK` (0-2.8 s, near the top). The shared look is in `spec.style` (a preset id plus size and wrap width). Patch single captions with `editor_save` `{project_id, spec_patch, idempotency_key}`; change the shared look by saving the whole spec (read it with `editor_project_get` `{project_id, include_spec: true}`, change `spec.style`, save it with the same `project_id` and `key`). Switching to the boxed `pill` look: also change speaker-colored captions' `style` color from `#7FE3FF`, `#FFB4E1`, `#B8FF8A` to the darker `#0B5FC4`, `#B0124F`, `#246B29` (light colors are unreadable on its white box), and back when you leave `pill`.
 
 ## The six presets
 
@@ -45,7 +45,7 @@ To move every spoken caption, set `position` on each `C` item in one patch:
 
 ## Speaker colors
 
-When the job tells speakers apart (the short's `speakers` has two or more ids), the first person to talk keeps the preset's color and the next ones get light blue `#7FE3FF`, pink `#FFB4E1` and green `#B8FF8A` (on `pill`'s white box the darker `#0B5FC4`, `#B0124F` and `#246B29`), set as that caption's `style` color. A caption starts a new item when the speaker changes.
+When the job tells speakers apart (the short's `speakers` has two or more ids), the person who talks most in the whole video keeps the preset's color and the next ones (by how much they talk) get light blue `#7FE3FF`, pink `#FFB4E1` and green `#B8FF8A` (on `pill`'s white box the darker `#0B5FC4`, `#B0124F` and `#246B29`), set as that caption's `style` color; so the same person has the same color in every short of the job. A caption starts a new item when the speaker changes.
 - Wrong person's color: `{"set": [{"id": "C7", "style": {"color": "#7FE3FF"}}]}` (a partial `style` changes only the color).
 - Back to the preset color, or one color for everyone: set `style` `{"color": null}` on each colored caption.
 - No colors at all (the job warned that speakers could not be told apart, or `transcriber` was "fast"): give the second speaker's captions a color by hand, as above.

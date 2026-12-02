@@ -34,7 +34,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 | `facecam_upscale_<x>x`, `picture_upscale_<x>x` | the facecam or picture is enlarged x times and may look soft | preview; a smaller band or less zoom |
 | `burned_captions_moved` | our captions were moved off subtitles already in the video | preview that both are readable |
 | `burned_captions_off` | there was no room beside subtitles already in the video, so this short has no captions of ours | say so in the notes |
-| `burned_captions_native` | the video has its own subtitles of the speech (text matching what is said, not a game HUD) through most of this moment, so the short shows the whole frame (blurred fill) and leaves our captions off; it does not override a layout or captions the user chose | say so in the notes; add ours only if the user asks |
+| `burned_captions_native` | the video has its own subtitles of the speech (changing lines matching what is said, not a game HUD or a fixed label) in at least a fifth of this moment's spoken frames (half for a game moment or reaction, where in-game character subtitles leave the streamer uncaptioned), so the short shows the whole frame (blurred fill) with the video's own subtitles and leaves our captions off, instead of showing two sets of captions; it does not override a layout or captions the user chose | say so in the notes; add ours only if the user asks |
 | `fps_halved_for_export` | the source is 50-60 fps and this short is longer than the server export takes at that rate (about 19 s at 60 fps) but fits at half the rate, so it was made at 30, 29.97 or 25 fps | nothing, unless the user asked for 60 fps |
 | `export_too_long` | even at half the frame rate this short is longer than the server export takes (about 38 s at 1080x1920), so it keeps the source rate | MP4: the user exports it from the editor at the link |
 | `hook_text_long` | the hook title did not fit two lines at the normal size | shorten it (`references/captions.md`) |
@@ -47,11 +47,11 @@ Look at each frame for:
 - **Head and facecam whole**: forehead to chin inside the frame or band; no face sliced by the edge or by the seam between bands.
 - **Captions clear of mouths**: no caption over a mouth, chin or the facecam; never over the game's key action (the car, the target).
 - **Safe area**: no letter within 288 px of the top, 672 px of the bottom, 60 px of the left or 205 px of the right of a 9:16 short (at height 480 the sheet is a quarter scale: 72, 168, 15 and 51 px).
-- **Size**: spoken captions readable on a phone (cap height at least about 4% of the width); at most two lines and about four words.
+- **Size**: spoken captions readable on a phone (cap height at least about 4% of the width); at most two lines and about four words (five when a lone word joins its neighbour).
 - **No black bars or empty frames**: every frame filled (blurred fill counts as filled; a short without fit scenes has a black background, so a fix that leaves part of the frame empty needs the blurred `background`, `references/layouts.md`); the first frame shows the moment, not black or a fade-in.
 - **Hook title**: readable in the first frames, not over a face, not colliding with the first caption.
 - **Stickers**: an emoji sticker sits inside the safe area, not over a face, the facecam, the hook title or a caption (the job picks a free corner, but check it after moving captions or bands; `references/layouts.md` "Stickers").
-- **Speaker colors**: on a two-person short the second speaker's captions have another color (light blue, pink or green); a color that changes mid-sentence or follows the wrong person is worth a fix.
+- **Speaker colors**: on a two-person short the speakers' captions have different colors (light blue, pink or green for all but the job's main speaker), and the same person has the same color in every short of the job; a color that changes mid-sentence or follows the wrong person is worth a fix.
 - **Masked words**: with the censor on, a swear word shows its first letter and stars (f*** or 씨**); a clean word masked by mistake is worth a fix.
 - **Layout fits the scene**: a stack where there is a facecam, the whole screen for slides or menus that must be read, a crop that follows the person who talks.
 
