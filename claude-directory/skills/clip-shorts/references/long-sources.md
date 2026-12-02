@@ -66,7 +66,7 @@ In claude.ai, ChatGPT and other chat apps:
 - A link is a good route: pass it as the source.
 - A local file of any size up to 4 GB: the upload link (`upload` true) — the user opens it on their phone or computer and picks the file.
 - A small file can also go through `media_upload_open`, a window where the user picks it (window uploads take videos up to 100 MB); in ChatGPT an attached file goes through `media_import_url`.
-- Previews, fixes and saves all work without a shell. MP4s come from the server export (2 or 3 at a time), or the user exports from the editor.
+- Previews, fixes and saves all work without a shell. MP4s come from the server export (1 to 3 at a time, as the account's daily render minutes allow — see Server MP4s in SKILL.md), or the user exports from the editor.
 
 ## Very long sources
 

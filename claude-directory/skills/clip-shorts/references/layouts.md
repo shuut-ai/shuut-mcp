@@ -9,7 +9,7 @@ Every short is an editor project. Fix it with `editor_save` `{project_id, spec_p
 | `S1`, `S2` … | Shots of the window file (media key `src`), in output order, one after another on the main track; one per scene, per removed pause or filler word, and per bleeped word. `in`/`out` are window seconds. A shot with `muted` true is a bleeped word. With a cold open, the first shots are the teaser and the first shot after it has a flash `transition` |
 | `U1`, `U2` … | Top band of a stack or split scene: the same window file, cropped, muted, placed over shot `S<n>` of the same number (a second band is `U<n>-2`) |
 | `U1-fill` … | Only when a small facecam is narrowed (it is not stretched past 2.5x, so it does not fill the width): a full-width blurred copy of the same camera under `U<n>` (`z` -1, same `at`, `to`, `in`, `y` and `height`) that fills the band's sides; a second band's is `U<n>-<k>-fill`. Whenever you move, lengthen, shorten or remove a band, do the same to its `-fill`. When you change the camera's crop, give the fill the same camera box (it stays full width); when you only resize or move the camera, leave the fill as it is |
-| `HOOK` | Hook title (0-2.8 s) |
+| `HOOK` | Hook title (about the first 2.8 s; with a cold-open teaser of 2 s or more it ends at the teaser's flash, about 2-3.2 s) |
 | `C1`, `C2` … | Spoken captions (a caption with its own `style` color is a second or third speaker) |
 | `ST1`, `ST2` | Emoji stickers: `overlays` items with `sticker` (an editor sticker id) instead of `media` |
 | `FX1`, `FX2` … | Built-in sound effects (`sfx` list, `sound` by name) |
