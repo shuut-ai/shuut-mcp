@@ -29,6 +29,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 | `no_facecam_found` | `layout` "stack" was asked, but no camera box was found, so those scenes are framed another way | preview; set the facecam crop by hand (`references/layouts.md`) or keep the whole frame |
 | `facecam_box_estimated` | a camera box was found but its edges were estimated, not measured | preview the band: the face may be cut or show some game |
 | `facecam_in_game_crop` | the facecam also shows inside the game part below the band | preview; move the `S<n>` `pan` so the camera is out of the game crop |
+| `track_small_edge_face` | no facecam box was kept, and the crop follows a small face at the edge of the frame — often a game stream cut down to its chat and camera corner | preview; if the game is missing, set `layout` "stack" with the facecam crop by hand (`references/layouts.md`) or keep the whole frame |
 | `prefer_split_unavailable` | `layout` "split" was asked, but no scene had two people to split | say so; the scenes use another layout |
 | `layout_unavailable`, `layout_failed` (or `layout_failed:<code>`) | framing could not run for this short, so it is shown whole with the blurred fill | preview; track or stack by hand if it matters, or start again later |
 | `facecam_upscale_<x>x`, `picture_upscale_<x>x` | the facecam or picture is enlarged x times and may look soft | preview; a smaller band or less zoom |
