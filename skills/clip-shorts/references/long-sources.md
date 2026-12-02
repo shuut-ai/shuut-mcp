@@ -30,8 +30,8 @@
 
 ## The upload link
 
-Start the job with `upload` true and no `source`. The result's `upload` has the `url` and the time it expires. Give the user the url in one line: they open it on any device (no shuut login needed: the link itself is the permission, so share it only with them), pick the video file, and the page uploads it in parts. They start within 1 hour of the link and finish within 6; the job then continues on its own. Keep calling `shorts` with `action` "get" and the `job_id` meanwhile.
-- The job holds the price of a 4-hour source until the file arrives, then refunds what the real length does not use. A link that expires before the upload is done refunds everything (start again for a new link).
+Start the job with `upload` true and no `source`. The result's `upload` has the `url` and the time it expires. Give the user the url in one line: they open it on any device (no shuut login needed: the link itself is the permission, so share it only with them), pick the video file, and the page uploads it in parts. They start within 1 hour of the link and finish within 6; the job then continues on its own. Wait for the user to say the upload finished, then call `shorts_get` with the `job_id`.
+- Nothing is charged (Shorts is free). A link that expires before the upload is done does not count toward the daily job limit (start again for a new link).
 - The result's `source` has no `file_id` afterwards: for another job on the same video, the user uploads again (or give a link).
 - Use it for: no shell, a file over 1 GB, a site that blocks our servers, or a phone recording the user has on another device.
 

@@ -4,7 +4,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 
 ## 1. From the job result (no preview)
 
-`clips` gives every short's edit score, length, source times and hook; a short's `post`, `speakers` and `warnings` come from `shorts` "get" with `clip` (that short's id), for the shorts you check or post.
+`clips` gives every short's edit score, length, source times and hook; a short's `post`, `speakers` and `warnings` come from `shorts_get` with `clip` (that short's id), for the shorts you check or post.
 
 | Check | Good | Not good |
 |---|---|---|

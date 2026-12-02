@@ -67,7 +67,7 @@ The teaser is the shots before the one with the flash `transition`, about 2.5 s 
 { "remove": ["S1", "U1", "C1"], "set": [{ "id": "S2", "transition": null }, { "id": "U2", "at": 0, "to": 3.1 }, { "id": "C2", "at": 0.1, "to": 1.4 }, { "id": "FX1", "at": 4.2 }] }
 ```
 
-(every later item, not only these four). For many shorts, or when this is too long, start the job again with `cold_open` "off": a new job, charged again.
+(every later item, not only these four). For many shorts, or when this is too long, start the job again with `cold_open` "off": a new job, counted toward the daily job limit.
 
 ### Sound effects
 
@@ -88,4 +88,4 @@ The teaser is the shots before the one with the flash `transition`, about 2.5 s 
 
 ## Many shorts with the same problem
 
-When every short has the same fault (for example the facecam crop is wrong in all of them), starting the job again with the right `layout` is faster than patching each one, but it is a new job and is charged again: offer it, and patch individual shorts for one-off problems.
+When every short has the same fault (for example the facecam crop is wrong in all of them), starting the job again with the right `layout` is faster than patching each one, but it is a new job and counts toward the daily job limit: offer it, and patch individual shorts for one-off problems.
