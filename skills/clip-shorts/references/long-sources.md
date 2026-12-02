@@ -18,7 +18,7 @@
 | Shortest source | 1 minute (shorter: edit it directly, see the editor-save skill) |
 | Link download | up to about 4 GB, fetched at up to 1080p and 60 fps |
 | Upload link (`upload` true) | 4 GB per video; start within 1 hour, finish within 6; not counted toward the daily upload amount |
-| File uploaded with `media_upload` | 1 GB per video; uploads count toward 3 GB a day |
+| File uploaded with `media_upload` | 1 GB per video; uploads count toward 10 GB a day |
 | Shorts per job | 40 |
 
 ## Links
