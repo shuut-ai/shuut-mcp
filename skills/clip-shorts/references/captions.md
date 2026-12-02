@@ -39,9 +39,10 @@ To move every spoken caption, set `position` on each `C` item in one patch:
 ## Fixing words
 
 - A misheard word: set the caption's `text`, and its `karaoke` `words` with the same word timings and the corrected word (the joined words must equal the text without spaces). In `bold-pop` and `mrbeast` captions the words are separated by an en space (U+2002, wider for the thick outline), not a normal space: keep that character between words when you rewrite `text`, or that caption's words sit closer together than the others'.
-- A word to stress: set that caption's `emphasis` `{words: ["word"]}` (it replaces the caption's current highlight). Do not wrap words in `*` in a shorts caption: the job's captions carry `emphasis`, so the stars stay as letters and no longer match the karaoke words, and the save is refused or the short cannot be built when it is opened. Stress one or two words per caption at most.
+- A word to stress: set that caption's `emphasis` `{words: ["word"]}` (it replaces the caption's current highlight; the job picks a stress color that differs from the spoken-word highlight and the text color and stays readable on the caption box, so leave the color unless the user asks). Do not wrap words in `*` in a shorts caption: the job's captions carry `emphasis`, so the stars stay as letters and no longer match the karaoke words, and the save is refused or the short cannot be built when it is opened. Stress one or two words per caption at most.
 - Too long a caption (over two lines or about 4 words): split it into two items at a pause, each with its share of the karaoke words.
-- Burned-in subtitles already in the video: remove our captions over that stretch (`remove` with their ids) so the same words are not shown twice.
+- Burned-in subtitles already in the video: the job already leaves out our captions where the video's own subtitles stay fully on screen (if the crop cuts them off, ours stay). Where both still show, remove ours over that stretch (`remove` with their ids) so the same words are not shown twice.
+- Foreign-language voices in a Korean, Japanese or Chinese clip (game radio chatter or NPC lines from someone not on screen) get no captions from the job; their sound stays. Add them only if the user asks.
 
 ## Speaker colors
 
