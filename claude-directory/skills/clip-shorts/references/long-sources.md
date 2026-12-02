@@ -24,7 +24,7 @@
 ## Links
 
 - Works with YouTube, Twitch and Kick VODs, X, TikTok, Instagram and direct video file URLs (https, no login). Private, members-only, region-locked or live-now streams fail: use the upload link with the user's own file, or wait until the stream's VOD is up.
-- Someone else's video needs permission: ask once, and pass `rights_confirmed` true only after the user confirms it is theirs, permitted, or reference use. Posting someone else's shorts needs the owner's permission anyway.
+- Someone else's video needs permission. If the user already said the video is theirs ("my video", "I made", "내 영상") or permitted, pass `rights_confirmed` true; ask once only when that is unclear, and then pass it true only after the user confirms it is theirs, permitted, or reference use. Posting someone else's shorts needs the owner's permission anyway.
 - A link is the easiest way for long streams: nothing to upload and the 4 GB server download is larger than the 1 GB upload.
 - Sites sometimes block our servers (a bot check, or a login wall). The job then fails with a code that says so, and the same link fails again: switch to the upload link.
 
@@ -70,6 +70,6 @@ In claude.ai, ChatGPT and other chat apps:
 
 ## Very long sources
 
-- The job reads all of it; one hour yields about 10-20 shorts. For a 3-4 hour stream, ask for more with `count` (up to 40) or point it at the best parts with `ranges` (it narrows only the picking: the whole source is still fetched, transcribed and charged).
+- The job reads all of it; one hour yields about 10-20 shorts. For a 3-4 hour stream, ask for more with `count` (up to 40) or point it at the best parts with `ranges` (it narrows only the picking: the whole source is still fetched and transcribed).
 - Results arrive while the job runs: start checking the first shorts early.
-- To try a different angle on the same stream later, reuse the `file_id` from the result's `source` (no new download or upload). It is a new job, so the whole source's sound is transcribed and charged again (1 credit per started 2 minutes): tell the user before starting it. A source that came by link or upload link has no `file_id`: start again with the same link, or a new upload link.
+- To try a different angle on the same stream later, reuse the `file_id` from the result's `source` (no new download or upload). It is a new job, so the whole source's sound is transcribed again and it counts toward the daily job limit: tell the user before starting it. A source that came by link or upload link has no `file_id`: start again with the same link, or a new upload link.

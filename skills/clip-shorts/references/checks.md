@@ -20,7 +20,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 
 | Warning | What it means | What to do |
 |---|---|---|
-| `cold_open` | the short starts with a 2.5 s teaser of its biggest moment, then a flash into the short | look at the first frames; the user does not want it: `references/layouts.md` |
+| `cold_open` | the short starts with a teaser of its biggest moment (2.5 s; in talk, one whole sentence of 1-3 s), then a flash into the short | look at the first frames; the user does not want it: `references/layouts.md` |
 | `censored_<n>` | n spans were bleeped and their caption letters masked | check the masked captions; you did not hear the bleeps |
 | `speech_cut_<n>` | n filler words or false starts were cut out of the talk | preview with `at` "cuts": a jump in the middle of a sentence is a bad cut |
 | `short_shots_merged_<n>` | very short pieces were joined to their neighbours | nothing |
@@ -37,6 +37,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 | `burned_captions_native` | the video has its own subtitles of the speech (changing lines matching what is said, not a game HUD or a fixed label) in at least a fifth of this moment's spoken frames (half for a game moment or reaction, where in-game character subtitles leave the streamer uncaptioned), so the short shows the whole frame (blurred fill) with the video's own subtitles and leaves our captions off, instead of showing two sets of captions; it does not override a layout or captions the user chose | say so in the notes; add ours only if the user asks |
 | `fps_halved_for_export` | the source is 50-60 fps and this short is longer than the server export takes at that rate (about 19 s at 60 fps) but fits at half the rate, so it was made at 30, 29.97 or 25 fps | nothing, unless the user asked for 60 fps |
 | `export_too_long` | even at half the frame rate this short is longer than the server export takes (about 38 s at 1080x1920), so it keeps the source rate | MP4: the user exports it from the editor at the link |
+| `export_720p` | the job was started with `export`, and this short is longer than the 1080x1920 server export takes, so its MP4 is made at 720x1280 (up to about 76 s) | say the MP4 is 720p; for 1080p the user exports from the editor at the link |
 | `hook_text_long` | the hook title did not fit two lines at the normal size | shorten it (`references/captions.md`) |
 | `hook_caption_overlap` | the hook title and a caption share the first seconds with no room apart | move one of them |
 | `no_words_for_captions` | nothing was said in this short | fine for a game moment; say so for talk |
