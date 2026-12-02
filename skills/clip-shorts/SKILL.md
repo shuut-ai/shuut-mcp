@@ -53,12 +53,12 @@ Use these unless the user said otherwise; ask only when the source itself is unc
 | What to find | the strongest self-contained moments | "only the funny parts" → `focus` (300 characters at most) |
 | Where to look | the whole source | "from 1:20:00 to the end" → `ranges` (seconds). It only narrows where moments are picked: the whole source is still fetched and transcribed, and it must still be 4 hours or less |
 | Saved to | the user's space, folder Shorts/<title> (an uploaded file: Shorts/<name>) | team or brand work → `space` "team" and `folder` as in the editor-save skill |
-| MP4 | none | "render them too" → `export` true (server export, one at a time after the shorts are built, about 5-10 minutes per short; previews wait until it ends). Shorts over about 38 s at 9:16 come out at 720x1280, up to about 76 s (`export_max_seconds` in the dry_run and start results), shorter than a longer `seconds` the user asked: say so before starting; for longer shorts start without export and export from the editor |
+| MP4 | none | "render them too" → `export` true (server export after the shorts are built, 2 at a time on the free plan and 3 on paid plans, about 4-26 minutes per short, 10 on average; other previews and exports do not wait for it). Shorts over about 38 s at 9:16 come out at 720x1280, up to about 76 s (`export_max_seconds` in the dry_run and start results), shorter than a longer `seconds` the user asked: say so before starting; for longer shorts start without export and export from the editor |
 
 ## Server MP4s
 
-- With `export` true the last stage renders the MP4s on our server one at a time, about 5-10 minutes each: `exports` has `done`, `total` and `eta_seconds` (it counts other server renders or previews of this account waiting in line). Every project can be opened then: deliver the links (step 6) with when the MP4s should be ready, and keep calling `shorts_get` with `since`. Each MP4 link is its clip's `export_url` (in clip detail).
-- The account runs one server render or preview at a time: do not call `editor_preview` or `editor_export` until the job is done; they would only wait (editor_task_busy). To check samples first, start without `export` and export after checking (step 7).
+- With `export` true the last stage renders the MP4s on our server, 2 at a time on the free plan and 3 on paid plans, about 4-26 minutes each (10 on average; on the free plan a render over about 18 minutes stops and that short keeps only its project — export it from the editor): `exports` has `done`, `total` and `eta_seconds` (it counts this account's other Shorts renders waiting in line). Every project can be opened then: deliver the links (step 6) with when the MP4s should be ready, and keep calling `shorts_get` with `since`. Each MP4 link is its clip's `export_url` (in clip detail).
+- These renders do not hold up `editor_preview` or `editor_export` on other projects; only a project that is being rendered waits for its own render. To check samples first, start without `export` and export after checking (step 7).
 
 ## Cost
 
