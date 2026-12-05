@@ -89,7 +89,12 @@ Install the skills with the skills CLI, then add the server `https://shuut.ai/mc
 
 ```sh
 npx skills add shuut-ai/shuut-mcp
-gh skill install shuut-ai/shuut-mcp --all   # GitHub CLI 2.94+
+```
+
+Or with GitHub CLI 2.94 or later:
+
+```sh
+gh skill install shuut-ai/shuut-mcp --all
 ```
 
 ### claude.ai, Claude Desktop, Cowork and ChatGPT
