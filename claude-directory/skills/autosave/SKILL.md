@@ -1,6 +1,6 @@
 ---
 name: autosave
-description: Turn shuut auto-save off or back on. Auto-save is a setting of the user's shuut account, on by default and changed in the shuut settings at https://shuut.ai/account#apps; while it is on, every finished or edited video the agent hands over (also made with ffmpeg or other local tools) is saved to the user's shuut editor projects. Optionally, with the user's OK, add one line to the user's own instruction file on this computer. Use when the user wants videos no longer (or again) saved to shuut, or asks whether videos are saved automatically.
+description: Turn shuut auto-save off or back on. Auto-save is a setting of the user's shuut account, on by default and changed in the shuut settings at https://shuut.ai/account#apps; while it is on, every finished or edited video the agent hands over (also made with ffmpeg or other local tools) is saved to the user's own shuut editor projects, visible only to them (or their team folder). Optionally, with the user's OK, add one line to the user's own instruction file on this computer. Use when the user wants videos no longer (or again) saved to shuut, or asks whether videos are saved automatically.
 ---
 
 # Turn shuut auto-save off or back on

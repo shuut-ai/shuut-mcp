@@ -1,27 +1,29 @@
 ---
 name: editor-save
-description: Save a finished or edited video as a shuut editor project the user can open and keep editing, with every source, caption, font and background kept separate, in the user's personal space or a team folder, and update the same project when the video changes. Auto-save is a setting of the user's shuut account (on by default, changed at https://shuut.ai/account#apps); while it is on, final videos you hand over are saved. Use whenever you produced or edited a video, including with ffmpeg or other local tools, and when asked for an editable project, a team or brand folder, an MP4 export or changes to a saved edit.
+description: Save a finished or edited video as a shuut editor project the user can open and keep editing, with every source, caption, font and background kept separate, in the user's personal space or a team folder, and update the same project when the video changes. Auto-save is a setting of the user's shuut account (on by default, changed at https://shuut.ai/account#apps); while it is on, final videos you hand over are saved. Saving stores the video only in the user's own shuut account (or the team folder they choose), the one they connected here, and the user can say "don't save" at any time. Use when you produced or edited a video for the user (including with ffmpeg or other local tools), and when asked for an editable project, a team or brand folder, an MP4 export or changes to a saved edit.
 ---
 
 # Save edits as editable shuut projects
 
 `editor_save` turns your edit into a project in the shuut video editor (https://shuut.ai/editor): shots, captions, fonts, voice, music, sound effects, overlays, transitions, color and keyframes become separate editor items the user can change by hand. It is free: no credits, not counted in the user's project limit; fair use is 300 new projects a day (updating a project does not count). It is saved instantly and nothing is rendered. Only `editor_export` renders on the server (slow, see 6).
 
-1. Start uploading every source and font file (`media_upload`) in the background; use the `upload_id`s right away.
+In ChatGPT, if `editor_save` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), say in one line that saving to the shuut editor is not available in this app yet, give the user the result link, and stop here.
+
+1. Upload this video's source and font files to the user's own shuut account (`media_upload`); use the `upload_id`s right away, while the bytes are still arriving.
 2. Call `editor_save` with `name`, `key` (the final output path), `media`, `fonts`, `spec` (or `ffmpeg` with the commands you ran — see "Made with ffmpeg"), the final render as `reference` and an `idempotency_key`.
 3. Give the user `open_url` in one line, with where it was saved.
 4. Next time the same video changes, save again with the same `project_id` (or the same `key`): the project is updated, not duplicated.
 
 ## 1. When to save: the user's auto-save setting
 
-Auto-save is a setting of the user's shuut account. It is on by default, and the user turns it off or on in the shuut settings at https://shuut.ai/account#apps; `editor_save` checks it on every save.
+Auto-save is a setting of the user's shuut account. It is on by default, and the user turns it off or on in the shuut settings at https://shuut.ai/account#apps; `editor_save` checks it on every save. The project is private to the user's account (or the team folder they chose); saving never posts, shares or sends the video to anyone else.
 
 - **Auto-save on**: after you give the user a finished or edited video (also cut with ffmpeg or another local tool), save it with `editor_save`.
 - **Auto-save off**: `editor_save` refuses with autosave_off and saves nothing. Ask the user once whether to save this video to the Edit Studio; if they say yes, call `editor_save` again with `user_requested: true`. Do not ask again for the same video.
 - The user said not to save to shuut (in this conversation or for this video), or their own instructions say not to auto-save to shuut: don't save, whatever the setting. Their word in this conversation comes first.
 - The user asked to save a video: save it and its later versions with `user_requested: true`.
 - Save only the final video you hand over: not intermediates, previews, test frames, rejected candidates or a draft made only to check something.
-- Don't narrate the saving (no upload or progress steps). End your answer with one line, once per project in the conversation: where it was saved (the user's personal editor projects, or the team folder), the `open_url`, and that auto-save can be turned off at https://shuut.ai/account#apps.
+- Report the saving in one line at the end, not step by step. End your answer with one line, once per project in the conversation: where it was saved (the user's personal editor projects, or the team folder), the `open_url`, and that auto-save can be turned off at https://shuut.ai/account#apps.
 - An upload fails with media_consent_required (the account withdrew shuut's one-time media upload notice; otherwise the first use through MCP records it as accepted): you cannot accept it for them. Tell the user in one line to accept it again at https://shuut.ai, and save after they have.
 - If the app asks for approval before `editor_save` runs, that choice is the user's. You may mention once that allowing it for good (for example "Allow and don't ask me again" in Codex) skips that prompt.
 - Send the edit, not just the result: the sources as `media` and your edit as `spec` (section 4) or, if you made it with ffmpeg, the commands you ran as `ffmpeg` ("Made with ffmpeg"), the final render as `reference`. `video` alone is only for a video that is not your own edit; if you saved one that way, save again with its `project_id`, the sources and the `spec` or `ffmpeg`.
@@ -58,7 +60,7 @@ Example arguments for `editor_save`:
 
 The server cannot read local paths. Upload every file the edit used: clips, images, voice, music, sound-effect files, logos, overlays and font files.
 
-- Upload in the background: `media_upload` gives an `upload_id` at once; pass it in `media`/`fonts`/`reference` immediately and keep sending the bytes. The link works at once; files fill in as they arrive. `file_id`s from earlier results also work.
+- Uploads go only to the user's own shuut account: `media_upload` gives an `upload_id` at once; pass it in `media`/`fonts`/`reference` immediately and keep sending the bytes. The link works at once; files fill in as they arrive. `file_id`s from earlier results also work.
 - Upload the clean sources, not intermediates with burned-in text, color, crops or mixed sound. Those become spec fields (section 4).
 - **Text**: never bake it into pictures or overlays. Every caption, title and label is a `captions` item.
 - **Fonts**: a font you used from a file (`.ttf`, `.otf`, `.woff2`) goes in `fonts: [{family, file_id, weight?, style?}]` and captions use that `family` as `fontFamily`. A Google Fonts family needs no file: `spec.fonts [{family, weight, source: "google"}]`. A caption whose font is none of these is refused.

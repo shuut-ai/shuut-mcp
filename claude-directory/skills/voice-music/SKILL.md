@@ -32,7 +32,7 @@ A cloned voice (`vc_...`) or dubbing uses a real person's voice: it must be the 
 
 ## Clone the user's own voice
 
-shuut clones only the user's own voice, with the same separate consent as the shuut app. It is free (one saved voice per account).
+shuut clones only the user's own voice, with the same separate consent as the shuut app. It is free (one saved voice per account). In ChatGPT, if `voice_clone_create` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), cloning is not available in this app yet: say so, and offer a voice from `voices_list` or recording one in the shuut app at https://shuut.ai/sound?kind=myvoice.
 
 1. The voice owner records about a minute of natural speech: WAV, MP3 or M4A (a phone voice memo works), quiet room, 20-180 seconds. If the user cannot make a recording file, they can record in the shuut app at https://shuut.ai/sound?kind=myvoice.
 2. Upload it (see the upload skill): with a shell, `media_upload` with `bytes`, then PUT the raw bytes to `upload_url` and call `media_confirm`; `data_base64` only for a small file. If the error code is media_consent_required (only an account that withdrew the one-time upload notice gets it), the user must accept the notice again in a browser at https://shuut.ai; you cannot accept it for them.
