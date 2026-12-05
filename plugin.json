@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "shuut",
-  "version": "1.1.50",
+  "version": "1.1.51",
   "description": "Make and edit images, videos and audio with shuut from your agent: step-by-step skills plus the shuut MCP server. Auto-save, a shuut account setting, is on by default: videos the agent finishes are saved to your shuut editor projects (turn it off at shuut.ai/account#apps).",
   "homepage": "https://shuut.ai/mcp",
   "repository": "https://github.com/shuut-ai/shuut-mcp",
@@ -28,9 +28,9 @@
       "interface": {
         "displayName": "shuut",
         "shortDescription": "Make videos, voices and images",
-        "longDescription": "Image generation, video generation and image/video editing with GPT Image, Nano Banana, Seedream image generation, Seedance video generation, Kling and Veo: product shots, ads and avatars. Also voice, music and captions. Billed to your shuut credits. 1 credit = 1 US cent, same prices as the shuut app. Paid tools run at once; with `dry_run: true` they return the exact price without spending, and `max_spend_credits` caps a call.",
+        "longDescription": "Turn a sentence into a finished video or voice-over without leaving the chat. Describe the clip, the line or the sound you want; shuut makes it, waits until it is done and gives you the finished file.\n\nWhat you can make\n- Videos from a sentence or a photo, with sound: cinematic shots, product clips and vertical videos. Extend a clip, upscale it or reframe it to another aspect ratio.\n- Voice-overs from a script in many voices and languages, conversations between two to four speakers, and your own cloned voice (only your own, with your consent).\n- Talking videos: make a photo say a line, or have a presenter read your script.\n- Music and sound effects for a scene, or matched to a video you already have.\n- Dubbing and captions: dub a video into another language in the speakers' own voices, transcribe its speech and add captions.\n- Images to start from: product shots, ad images and photo edits.\n- Editable projects: save a result as a shuut editor project to cut, caption and export later.\n\nWho it is for\nCreators, marketers, online sellers and small teams who want a finished clip or voice-over from a chat request, without switching to an editing app.\n\nHow it works\nSign in with your shuut account. Each request runs in that account and the results are saved there; links to the finished files come back in the chat. Auto-save, a shuut account setting that is on by default, also keeps the finished videos as editable projects in your shuut editor; turn it off at https://shuut.ai/account#apps.\n\nLimits\n- Results are private to the signed-in account; file links expire and can be refreshed.\n- Requests for sexual content, impersonation of a real person, public figures or minors are refused, and voice cloning only accepts the user's own voice.\n- A single clip is usually 4 to 15 seconds; longer videos are built from several clips.",
         "developerName": "Doers US, Inc.",
-        "category": "Productivity",
+        "category": "Creativity",
         "capabilities": [
           "Generate videos",
           "Voice and music",
