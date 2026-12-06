@@ -20,7 +20,8 @@ Image generation, video generation and image/video editing with GPT Image, Nano 
 
 - **Web app**: shuut is also a web app at https://shuut.ai for desktop and phone browsers, with the same credit balance and prices; this repository connects shuut to AI assistants
 - **Server**: `https://shuut.ai/mcp` (Streamable HTTP, OAuth sign-in with your shuut account; the MCP server takes no API keys)
-- **Billing**: credits come from one-time credit packs or a monthly plan (Starter, Plus or Ultra); each plan includes a monthly credit balance. Current prices are on shuut.ai
+- **Billing**: credits come from one-time credit packs or a monthly plan (Starter, Plus or Ultra); each plan includes a monthly credit balance. Model prices are shown in the shuut app and in a `dry_run` quote, and listed at https://shuut.ai/llms.txt
+- **Operator**: Doers US, Inc. (https://shuut.ai/legal/business?lang=en). It is not the Estonian mobile video-ad app "Shuut" and is not shu.ai.
 - **Developer API**: for your own code there is also a REST API with API keys — docs at https://shuut.ai/developers, OpenAPI at https://shuut.ai/v1/openapi.json. It uses the same balance and prices as the MCP server
 - **Skills**: 17 step-by-step workflows (`skills/`), also served by the server itself
 - **Subagents**: 2 helpers (Ad director, Variant runner) for Claude Code, GitHub Copilot CLI, VS Code, Cursor and Codex; the ones that spend make the job right away, or quote with `dry_run` first and create only after you approve the price when you ask to see it or set a budget
