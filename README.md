@@ -113,6 +113,10 @@ codex mcp add shuut --url https://shuut.ai/mcp
 gemini mcp add --transport http --scope user shuut https://shuut.ai/mcp
 ```
 
+### Read-only connector
+
+`https://shuut.ai/mcp/browse` is a read-only shuut server for the Claude connector directory. Sign in with your shuut account; it asks for read access only. It can show your credit balance, plan and usage, shuut's models and base prices, your past jobs and their result files (fresh download links), your files, your Edit Studio projects, brand kits and products. All its tools are read-only: nothing is created, uploaded, changed, deleted or charged through it. To make or edit images, video and audio, add the full server `https://shuut.ai/mcp` as described above. Disconnect at any time from your shuut account page.
+
 ### Notes
 
 **Codex**
