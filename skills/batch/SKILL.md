@@ -19,7 +19,7 @@ Example arguments for `create_batch`:
 ## Partial results
 
 - The result counts `created` and `failed`. An item that was not created was not charged; its `error` says why.
-- Items over the account's concurrent job limit (see `balance`: `max_concurrent_jobs`, `active_jobs`) fail and are listed in `retry_indices`; call again later with the same `idempotency_key`.
+- All kinds share one count. Check `balance`: `active_jobs` must be below `max_concurrent_image_jobs` for images or `max_concurrent_jobs` for other jobs. Items over their limit fail without a charge and appear in `retry_indices`; call again later with the same `idempotency_key`.
 - An item also fails on its own with quote_changed if its price went up between the quote and creation.
 - Calling again with the same `idempotency_key` and the same `items` first returns the items already made (no new charge) and only creates the rest. If no item could be created, the call fails, nothing was charged, and `items` holds each error.
 - An item that failed for another reason is not made again by the same `idempotency_key`. To try those items again, send only them (`new_key_indices` lists them) as a new call with a new `idempotency_key`: the other items are already made, and a new key for the whole batch makes and charges them again. If the user asked to see prices or set a budget, price that call with `dry_run: true` first and pass its `total_cost_credits` as `max_spend_credits`.
