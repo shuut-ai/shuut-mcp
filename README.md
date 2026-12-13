@@ -184,6 +184,8 @@ The agent follows the `promo-video` skill: `media_upload` for local files, `gene
 
 ## Edit with Claude Code, Codex and ChatGPT
 
+In ChatGPT, check which project tools your connection offers: `editor_state` for inspection, `editor_save` for saving and `editor_preview` for previews. For direct timeline changes, open the project link in the web editor. The plans below need `editor_state`, `editor_tools` and `editor_run`, available on connections such as Claude Code or Codex.
+
 Your agent can change a project in the shuut Edit Studio the way you would by hand, with the editor's own tools: cuts, silence and filler-word jump cuts, cuts on the beat, captions and caption styles, color, LUTs, speed ramps, transitions, 9:16 versions and files for Final Cut Pro or DaVinci Resolve. It reads the project once with `editor_state`, sends the whole change as one `editor_run` plan (one undo), and checks the frames with `editor_preview`. With the project open in the editor in your browser you watch every change happen; otherwise the shuut server's editor does it and saves a new revision. Editing is free; automatic captions use transcription credits. Ask, for example:
 
 > In my shuut project "Cafe vlog", cut the silences and the "um"s, add big yellow captions, and show me the cuts.

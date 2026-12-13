@@ -5,7 +5,7 @@ description: Edit an existing video with shuut - swap people, outfits, objects o
 
 # Edit an existing video
 
-Two kinds of edit: this skill changes the picture or sound itself with a model (paid). Cutting and arranging (trims, silences, captions, color, speed, transitions, a 9:16 version) is free in the Edit Studio, except automatic captions (transcription credits): an existing shuut project goes to the edit-project skill (`editor_state`, then one `editor_run` plan), a new edit from files to the editor-save skill (`editor_save`).
+For a model edit of a video file (upscaling, background removal, dubbing or SWAP), follow steps 1–4 below. These paid operations need no editor plan or existing project. For a new cut from files, follow the editor-save skill (`editor_save`); this also needs no plan. For direct timeline changes to an existing project, see “Editing a project” below. Cutting and arranging in Edit Studio is free except for automatic captions (transcription credits).
 
 1. Get a `file_id` for the video (see the upload skill), or use the `file_id` of a video you generated.
 2. Pick the tool:
@@ -21,7 +21,13 @@ Two kinds of edit: this skill changes the picture or sound itself with a model (
 3. Only when the user asks for the price first or sets a budget: call it with `dry_run: true` (see the price-check skill). Edit tools that quote started seconds show an upper bound and refund the difference after the job.
 4. Call it for real (it charges at once; inputs over a limit such as length, size or resolution are refused before anything is charged), then `jobs_wait` until done.
 
-To cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill). To change a project that already exists, read it once with `editor_state` and send the change as one `editor_run` plan instead: it runs live in the user's open editor tab when there is one and is undone with its `undo_token` (see the edit-project skill).
+## Editing a project
+
+For a new edit from files: to cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill).
+
+Only for a direct timeline change to an existing project: check the plan tools as in edit-project. If unavailable, say the change was not applied, give that project's `open_url` for web editing (or https://shuut.ai/editor if unavailable) and do not recreate or overwrite it. Otherwise read `editor_state` once and send one `editor_run` plan. It runs live in the user's open editor tab when there is one and is undone there with its `undo_token`.
+
+## SWAP example (model edit)
 
 Call `swap_find_people` first; once it returned the person p1:
 
