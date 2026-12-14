@@ -28,7 +28,7 @@ With operation layers, results include each layer's file_id, signed URL, placeme
 After the layers job is done:
 
 - `layers_edit` renames, moves, resizes, rotates, fades, hides, locks or deletes layers and adds the user's images as new layers (free; pass the current `revision` — if it changed, nothing is saved).
-- `layer_redraw` splits one layer into child layers or redraws it from a prompt (paid; then `jobs_wait`).
+- `layer_redraw` splits or redraws one layer (paid; then `jobs_wait`). If the tool lists `expected_file_id`, pass the layer's `file_id` from `jobs_result` or the `expected_file_id` from `dry_run`. Keep it unchanged on retries. If the image changed, refresh `jobs_result` and confirm the new target before paying.
 - For a shots sheet, `edit_shots_split` cuts the 3x3 sheet into one image per shot (free).
 
 ## When it fails
