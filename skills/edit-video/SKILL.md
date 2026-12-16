@@ -5,6 +5,8 @@ description: Edit an existing video with shuut - swap people, outfits, objects o
 
 # Edit an existing video
 
+To learn a creator's editing style or apply a private style to new footage, use the creator-style skill when available. That workflow uses source cuts and native layers; it does not call a media model.
+
 For a model edit of a video file (upscaling, background removal, dubbing or SWAP), follow steps 1–4 below. These paid operations need no editor plan or existing project. For a new cut from files, follow the editor-save skill (`editor_save`); this also needs no plan. For direct timeline changes to an existing project, see “Editing a project” below. Cutting and arranging in Edit Studio is free except for automatic captions (transcription credits).
 
 1. Get a `file_id` for the video (see the upload skill), or use the `file_id` of a video you generated.

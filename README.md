@@ -23,7 +23,7 @@ Image generation, video generation and image/video editing with GPT Image, Nano 
 - **Billing**: credits come from one-time credit packs or a monthly plan (Starter, Plus or Ultra); each plan includes a monthly credit balance. Model prices are shown in the shuut app and in a `dry_run` quote, and listed at https://shuut.ai/llms.txt
 - **Operator**: Doers US, Inc. (https://shuut.ai/legal/business?lang=en). It is not the Estonian mobile video-ad app "Shuut" and is not shu.ai.
 - **Developer API**: for your own code there is also a REST API with API keys — docs at https://shuut.ai/developers, OpenAPI at https://shuut.ai/v1/openapi.json. It uses the same balance and prices as the MCP server
-- **Skills**: 17 step-by-step workflows (`skills/`), also served by the server itself
+- **Skills**: 18 step-by-step workflows (`skills/`), also served by the server itself
 - **Subagents**: 2 helpers (Ad director, Variant runner) for Claude Code, GitHub Copilot CLI, VS Code, Cursor and Codex; the ones that spend make the job right away, or quote with `dry_run` first and create only after you approve the price when you ask to see it or set a budget
 - **One folder for every host**: this repository's root is the plugin (Claude Code, GitHub Copilot CLI, VS Code agent plugins, Cursor, Gemini CLI, Codex)
 - This repository is generated from the shuut source; edits here are overwritten.
@@ -135,7 +135,7 @@ gemini mcp add --transport http --scope user shuut https://shuut.ai/mcp
   tool_input_schema_max_bytes = 8000
   ```
 
-**VS Code and Cursor**: shuut has up to 95 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
+**VS Code and Cursor**: shuut has up to 105 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
 
 ## Make shuut your default (optional)
 
@@ -182,6 +182,16 @@ Ask your agent, for example:
 
 The agent follows the `promo-video` skill: `media_upload` for local files, `generate_audio` (voice, music, sound effects) or `voice_clone_create` (your own voice, with your consent), `avatar_video_create`, `generate_video` / `generate_image`, then `editor_save` (cuts, transitions, captions, logo, blurred background) and `editor_export` for the MP4. Paid steps charge your credits as they run; because this request asks for the total first, the agent prices them with `dry_run` and waits for your OK (without that, it makes them right away). Editing, saving and exporting are free. A video the agent edited with ffmpeg or another tool is saved with `editor_save` too (auto-save is on by default; `/shuut:autosave` turns it off), so you can keep editing it in the shuut editor; making the same video again updates that project instead of adding a new one.
 
+## A private editing style
+
+> Study these two finished reels and save my editing style as “Desk demos”. Use it to cut this new recording. Keep the explanation intact and show me the editable version.
+>
+> Soften the third effect and move only that caption above my hands. Keep the rest.
+
+Use `/shuut:creator-style` or ask for the creator-style workflow in a full or edit-only shuut connection. The model in your app decides what to keep; shuut measures, checks and saves the cut as native tracks. Different variants get separate projects. Revisions stay on the same project. Your style changes only when you ask. Bring your source captions or local transcript; paid transcription needs separate permission in this workflow.
+
+The new permissions apply from 25 December 2026 at 00:00 Korea time. Earlier connections can review them in [Connected apps](https://shuut.ai/account#apps). Directory versions may expose fewer tools. A read-only connection cannot edit.
+
 ## Edit with Claude Code, Codex and ChatGPT
 
 In ChatGPT, check which project tools your connection offers: `editor_state` for inspection, `editor_save` for saving and `editor_preview` for previews. For direct timeline changes, open the project link in the web editor. The plans below need `editor_state`, `editor_tools` and `editor_run`, available on connections such as Claude Code or Codex.
@@ -207,6 +217,7 @@ Your agent can change a project in the shuut Edit Studio the way you would by ha
 | `make-video` | `/shuut:make-video` | Generate videos with shuut (Seedance, Kling, Veo and other video models) from text, a first frame, first and last frames, or reference images, and extend clips. Use when the user asks to create, animate or extend a video. |
 | `edit-photo` | `/shuut:edit-photo` | Edit an existing image with shuut - fill or erase a masked area, cut out the background, expand to a new ratio, relight, change the camera angle, replace text, upscale to 4K, split into layers, retouch skin, make a sheet of alternate shots, or try a garment on a person. Use when the user wants to change a photo they already have. |
 | `edit-video` | `/shuut:edit-video` | Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project. |
+| `creator-style` | `/shuut:creator-style` | Learn a private editing style from finished clips, Edit Studio projects or UGC research. Use shuut MCP to cut new footage in that style, choose effects against speech and action, preview, revise specific moments and save editable versions. Covers 내 스타일로 릴스 편집, 편집 스킬 만들기, 훅만 교체, 자막 위치, 원본 여러 편 and highlights from recordings. |
 | `edit-project` | `/shuut:edit-project` | Change an existing shuut Edit Studio project with the editor's own tools, the way a person edits by hand - cuts, silence and filler jump cuts, beat cuts, auto captions and caption styles, color, LUTs, speed ramps, transitions, 9:16 short videos from a long video, clips into a gap, NLE files (FCPXML, OTIO, EDL), SRT - live in the user's open editor tab or on the server, with frame checks and one-step undo, in one project or the same change across many. Use when the user wants to edit, fix, trim, restyle or reformat a video project they already have in shuut, or pastes an 'edit this shuut project' request. |
 | `voice-music` | `/shuut:voice-music` | Make voice-overs, multi-speaker dialogue, background music and sound effects with shuut, clone the user's own voice, or score and dub an existing video. Use when the user asks for narration, text to speech, a voice, their own voice, music, a jingle, a sound effect or captions timing. |
 | `product-ad` | `/shuut:product-ad` | Turn a product photo into ad creative with shuut - clean cut-outs, styled product shots, finished ad images with headline and CTA, ad copy, claim screening, translation, and an animated product video. Use when the user wants ads, product shots or marketing images for a product. |
