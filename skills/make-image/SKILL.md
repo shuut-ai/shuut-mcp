@@ -18,6 +18,8 @@ Example arguments for `generate_image`:
 
 For several prompts at once, use `generate_image_batch` (see the batch skill). For one-click presets (for example resize-image or scenes-pro), call `get_presets` and `get_preset_instructions`.
 
+For detail shots matched to a reel the user is editing (references from its frames, tagged with `files_note` for reuse), follow the make-video skill, “Detail shots for an edit”.
+
 ## When it fails
 
 - A failed job is refunded in full; read `error.code` and `error.message` from `jobs_get` before changing the prompt.

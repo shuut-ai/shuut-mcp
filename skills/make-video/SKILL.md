@@ -33,3 +33,13 @@ Other ways to start a video:
 - If `quote.seconds_adjusted` is true, the length was fitted to what the model or account allows: tell the user the billed `seconds`.
 - A failed or cancelled job is refunded in full, except error.code outcome_unknown (see the price-check skill): check the same job_id later with `jobs_get` and do not resubmit.
 - A photo of a real person needs the person's permission; see the upload skill for `consent`.
+
+## Detail shots for an edit
+
+For “디테일샷 몇 개 생성해서 필요할 때 활용해줘” on a reel the user is editing. Each shot is a paid step; say how many you plan before making them.
+
+1. **Read the mood** from the edit: a frame sheet (`editor_preview`) or the style's scene sheet gives the palette, light, lens distance, ratio and fps. Take one or two reference frames with `video_frame` at clean moments of the product or subject.
+2. **Pick the moments** that need a closer look: texture, hands using it, a label, before and after. Two to four shots, 2-4 s each, are usually enough.
+3. **Make them.** A still: `generate_image` with those frames in `references`, the reel's `ratio` and a prompt that keeps the same light and color (“macro close-up of the knit texture, same warm window light and muted beige palette as the reference, shallow depth of field”). A moving shot: `generate_video` with the frame or that still as `first_frame`, `audio` false, a slow single camera move and the reel's ratio. Never invent features the product does not have.
+4. **Tag each result** with `files_note`, for example "broll:<style name> knit texture, warm window light", so `files_list` with `query` "broll:<style name>" finds them for the next edit.
+5. **Place them** as muted overlay cutaways over speech (0.6-1.5 s) or as an inserted shot in a pause, with the same color settings as the shot around them, and check the seams with `editor_preview` (the creator-style skill, “Patch one moment”; editor-save section 5 for `spec_patch`).

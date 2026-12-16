@@ -1,11 +1,11 @@
 ---
 name: edit-video
-description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project.
+description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), change or erase part of a shot from a prompt (new background, remove or add an object), add a shot the user could not film between two moments, move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project.
 ---
 
 # Edit an existing video
 
-To learn a creator's editing style or apply a private style to new footage, use the creator-style skill when available. That workflow uses source cuts and native layers; it does not call a media model.
+To learn a creator's editing style or apply a private style to new footage, use the creator-style skill when available. That workflow uses source cuts and native layers; it does not call a media model. When such an edit needs a changed part of a shot or a shot that was not filmed, make it with “Change part of a shot” or “Add a shot that was not filmed” below, then place it back as creator-style describes.
 
 For a model edit of a video file (upscaling, background removal, dubbing or SWAP), follow steps 1–4 below. These paid operations need no editor plan or existing project. For a new cut from files, follow the editor-save skill (`editor_save`); this also needs no plan. For direct timeline changes to an existing project, see “Editing a project” below. Cutting and arranging in Edit Studio is free except for automatic captions (transcription credits).
 
@@ -27,7 +27,45 @@ For a model edit of a video file (upscaling, background removal, dubbing or SWAP
 
 For a new edit from files: to cut, join, add captions, a logo, transitions or a blurred background, or cover burned-in text, use `editor_save` instead (free, saved at once; `dry_run: true` shows what would change without saving): it makes a project the user can keep editing, and saving the same video again (same `key` = output path, and its `project_id`) updates that project instead of adding one. `editor_export` renders the MP4 (or WebM, GIF, M4A, WAV) and returns a `task_id` to wait on with `editor_task_wait` (not `jobs_wait`) (see the editor-save skill).
 
-Only for a direct timeline change to an existing project: check the plan tools as in edit-project. If unavailable, say the change was not applied, give that project's `open_url` for web editing (or https://shuut.ai/editor if unavailable) and do not recreate or overwrite it. Otherwise read `editor_state` once and send one `editor_run` plan. It runs live in the user's open editor tab when there is one and is undone there with its `undo_token`.
+Only for a direct timeline change to an existing project: check the plan tools as in edit-project. If unavailable, a change `editor_save` `spec_patch` can express (an item's fields, added or removed captions, overlays, sound effects or voice, an inserted shot) is still made that way on the same project; for anything else say the change was not applied, give that project's `open_url` for web editing (or https://shuut.ai/editor if unavailable) and do not recreate or overwrite it. Otherwise read `editor_state` once and send one `editor_run` plan. It runs live in the user's open editor tab when there is one and is undone there with its `undo_token`.
+
+## Change part of a shot (background, remove, add an object)
+
+For “3-5초 뒤 배경 xx로 바꿔줘”, “5초에 뒤에 화분 지워줘”, “10초 부분 뒤에 원형거울 추가해줘” inside an edit. Every engine below redraws the whole clip it gets, so give it only the span that changes, then lay the result back over the edit.
+
+1. **Find the source span.** `editor_project_get` with `detail` "outline", then `items` for the shot under that time: source second = the shot's `in` + (edit time − shot start) × `speed`. Add 0.5–1 s of margin on each side (more to reach the engine's minimum length), staying inside the same take.
+2. **Cut that span.** The user's own file: `editing_evidence_start` with `sources` holding one item (the `file_id`, `range` {start, end} in source seconds, `make_clip` true and `rights_confirmed` true after the user confirms) returns a clean MP4 `file_id` (no captions); it uses the daily video measurement count. Otherwise, or when that count is used up (a quota error), save a temporary project holding only that source as one shot and `editor_export` it with `range`; then delete that project (`editor_project_update` action "delete") so only the final edit stays.
+3. **Pick the engine** (`video_tools_create`; photo counts and sizes are in its description):
+   | operation | span | use for |
+   | --- | --- | --- |
+   | text_edit | 3–15 s, 9:16 or 16:9, ≤ 8 MB | a small change that keeps the people exactly |
+   | text_edit_long | 4–30 s | a longer span, a new background or object from reference photos |
+   | text_edit_short | 3–30 s | the same jobs when the others refuse the clip |
+   | text_edit_fast | 1–15 s, no photos | a quick draft to show the idea |
+   | erase_prompt | 1 to under 5 s (from 2026-12-24) | remove one named object; keeps everything else and the sound |
+   | `swap_video_create` mode object | 4 s or more, first 30 s used | replace the background or one object from a photo (steps above) |
+   Prompt: only the change and what must stay. “Replace the wall behind her with a sunlit Paris balcony. Keep her face, hair, outfit, hands, motion, camera and lighting unchanged.” For an added object give place, size and look (“a round mirror about 60 cm wide on the wall right of her head, reflecting the room”) and pass a photo in `images` when the user has one. erase_prompt names the object only (“the potted plant behind her”). erase_prompt on a clip showing a real person needs `consent` as in “When it fails”; the text_edit operations take none.
+4. Call it, `jobs_wait`, and compare the result's length with the clip (an engine can return a little shorter: end the overlay at the shorter length).
+5. **Put it back** with `editor_save` `spec_patch` on the same project: add a muted overlay at the edit times with `in` = the margin you cut, full canvas size, and the original shot underneath keeps the voice (the creator-style skill, “Patch one moment”, has the JSON). Overlays play at 1× without zoom or pan: if the shot has `speed` other than 1, `zoom`, `pan` or `keyframes`, a clip of the raw source drifts or jumps. Then cut the span in step 2 from the edit itself: `editor_export` with `range` (margin included), `burn_captions` false, on a revision with no stickers or overlays in that span; lay the result back with `in` = the margin.
+6. **Review the seams**: `editor_preview` with `times` just before, at and after the overlay's start and end. A redo (a wider margin or another engine) is needed when the face, hair or outfit changes, the color or framing steps, or text in the frame warps. Each redo is charged again: show the take, name its defect and ask before the next one; after two failed tries show the best take.
+
+## Add a shot that was not filmed (a spin, a turn, a jump)
+
+For “내가 한 바퀴 회전하는 연출을 못 찍었다, 5초 뒤에 추가해줘”. The new shot has to start and end where the footage around it does.
+
+1. **Find the seam** in the edit (map edit time to source second as above). If the moment is inside a sentence, propose the nearest pause or cut.
+2. **Take the seam frames** with `video_frame` (free) from the source: the frame just before the seam as the first frame and the frame just after as the last frame; for a move that returns to the pose (a full spin) use the same frame for both. Pass the shot's `ratio`. If the shot has `crop`, `zoom` or `pan`, take the frames from the edit instead: `editor_export` a short `range` around the seam with `burn_captions` false, then `video_frame` on that file.
+3. **Pick a model** that takes `first_frame` and `last_frame` together (check lengths and fps with `models_explore` and that model id):
+   | model | real person in the frames | length | note |
+   | --- | --- | --- | --- |
+   | bytedance/seedance-2.5 | the user's own face with `consent`; well-known or unconsented faces are refused (real_person_blocked) | 4–30 s | 24 fps; try first |
+   | klingai/kling-v4.5-preview | may refuse a real person | 3–45 s | make takes with `resolution` 480p to compare (each take is charged), then finalize the chosen job once with `draft_job_id` alone |
+   | google/veo-3.1 | may refuse a real person | 4, 6 or 8 s | |
+   real_person_blocked is final for that person: never send the same face to another model. Only the user's own face, confirmed by them, goes in with `consent`.
+4. **Prompt** for continuity, one action: “The same woman in the same outfit in the same room turns in place, one full 360-degree spin, arms relaxed, and ends facing the camera in the pose of the first frame. Camera locked off at the same height and distance, same light, natural speed, no cuts, no text.” Set `audio` false and the shortest `seconds` the model takes. The user's own face: `consent` true only after they confirm in this conversation that it is them.
+5. `jobs_wait`, then judge the take before placing it: face, hair and outfit match from every side (the back is invented: show it to the user), feet stay on the spot, the last frame lands on the pose, hands and limbs stay whole, speed looks natural. When it fails, a redo or another model is charged again: show the take, name its defect and ask first; after two retries show the best take.
+6. **Insert it** with `editor_save` `spec_patch` insert at the seam: the shot muted, ripple true, trimmed with `in`/`out` to the action; it lands exactly at `at`, and a video overlay across that time is split around it. If a 24 fps take judders in a 30 or 60 fps reel, run `video_tools_create` operation fps_boost on it first (changing `speed` does not fix the cadence). Inside speech, lay it as a muted overlay over the speech instead (the creator-style skill, “Patch one moment”).
+7. **Review** the frames before, at and after both seams with `editor_preview` `times`; redo when pose, light or framing jumps.
 
 ## SWAP example (model edit)
 

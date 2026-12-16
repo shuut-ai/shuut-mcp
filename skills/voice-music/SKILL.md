@@ -42,3 +42,22 @@ shuut clones only the user's own voice, with the same separate consent as the sh
 6. Read a script in that voice: `generate_audio` with mode "speech", `voice` set to the `vc_...` id and `model` omitted (or one of `my_voices[].models` from `voices_list`). For a talking avatar, pass the resulting audio `file_id` as `audio` of `avatar_video_create`.
 
 shuut does not import voice ids from other services. `voices_delete` deletes a voice (or all, withdrawing consent, which also stops clones still in progress) at shuut and the provider; use it only when the user asks.
+
+## Clone the voice from the creator's reels
+
+When the creator wants the voice in their posted reels cloned instead of recording a sample. Each model step below charges at once; say so before the first one.
+
+1. Use the reels' `file_id`s (imported with `social_media_import` or uploaded originals; see the upload skill). Keep only reels where the creator alone speaks, and ask them to confirm it is their own voice.
+2. If music or effects play under the voice, split them off first. `generate_audio` mode "stems" takes only MP3 or WAV: turn the reel's sound into a WAV (a scratch project holding the reel, `editor_export` with `format` wav, then delete that project; or ffmpeg with a shell), run stems on it with `consent` true after that confirmation, and keep the output whose `track` is speech.
+3. Per reel, `generate_audio` mode "veed-clean" with `source` = that speech file (or the reel itself when nothing plays under the voice), `options` {"outputFormat": "wav"} and `consent` true: the speech, cleaned, as an audio file.
+4. Cloning needs 20-180 s of speech in one file. If one reel is too short, put the speech files back to back in a scratch project (`editor_save` with a `spec` whose audio items are those files, lane voice, one after another, no music), `editor_export` it with `format` m4a, then delete the scratch project (`editor_project_update` action "delete").
+5. Clone with steps 3-5 of “Clone the user's own voice”: `voice_clone_create` with `name`, `audio` (the speech file's id), `dry_run: true` and `consent: false`, show the notice, and only after the creator agrees here, `consent: true`. Keep the `vc_` id outside any saved editing style.
+
+## Narrate in the creator's voice
+
+For a narration take of “이 영상 내 스타일로 편집해줘” (the creator-style skill decides when).
+
+1. `voices_list`: find the creator's `vc_` voice. None yet: clone it (above) or offer a stock voice, saying it is not their voice.
+2. `generate_audio` mode "speech", `voice` = the `vc_` id, `model` omitted, `text` = the script with one line per beat. Each line becomes its own audio file, so each line's length is known. With `dry_run: true` the quote gives the estimated seconds per line: use it to shorten a line longer than its beat before paying. seed_consent_required: show that notice and, only after the user accepts, call again with `seed_consent: true`.
+3. `jobs_wait`; keep each line's `file_id` and seconds in order.
+4. Place the lines with the creator-style skill (“Choose the take”) or the editor-save skill: one `audio` item per line, lane voice, `duck_trigger` true, at its beat, one caption per line, the source sound muted or lowered. Export and read the loudness (creator-style, “Review before handing over”).

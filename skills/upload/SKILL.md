@@ -1,6 +1,6 @@
 ---
 name: upload
-description: Bring the user's own image, video or audio file (or a font for editor captions) into shuut and get a file_id for other shuut tools. Use when the user gives a local file or a public URL to use in shuut (to edit, transcribe or pass to another tool as an input).
+description: Bring the user's own image, video or audio file (or a font for editor captions, or their own posted Instagram reels) into shuut and get a file_id for other shuut tools. Use when the user gives a local file or a public URL to use in shuut (to edit, transcribe or pass to another tool as an input), or wants to use reels they already posted.
 ---
 
 # Use the user's own file
@@ -47,6 +47,10 @@ Every item is checked before anything is created: if one has a wrong type, is to
 The result has `uploads[]` (one `upload_id`, `upload_url` and `headers` each, same order) and `curl`, one shell line that PUTs each file separately and prints `files[N] failed` for any that did not go through (replace any `<file N>` with the path). Then call `media_confirm` once with `upload_ids`: `uploads[]` gives each file's `file_id` or why it is not ready (`pending`, `expired`, `last_error`, or an error such as not_found), and `ready`/`not_ready` count them. Some can be ready while others are not: retry only those.
 
 Limits: images 20 MB, audio 20 MB, video 1 GB (one file per `media_upload` call; over 100 MB it comes back in parts, see step 4; `files` and `media_import_url` take videos up to 100 MB), fonts 40 MB. Types: PNG, JPEG, WebP, AVIF, HEIC (stored as JPEG), MP4, MOV, WebM, MP3, WAV, M4A, and TTF, OTF, WOFF, WOFF2 fonts (`font/ttf` etc.), which only editor text uses: other tools refuse a font `file_id`.
+
+## The user's own Instagram posts
+
+To use reels or posts the user already published (for example to learn their editing style), import the originals instead of passing links: a link is a web page, not the file. `social_media_list` (type "reels" or "all", limit, cursor) lists the posts of the user's connected Instagram business or creator account with date, caption start and whether the original can be imported (a video's length is known only after import); pass account_id only when several accounts are connected (account_choice_required lists them). `social_media_import` takes `media_ids` (up to 10 per call) and returns one file id per post. not_connected: show the returned connect_url. Neither tool is in ChatGPT: there the user attaches the files. A post marked not importable or media_url_withheld (Instagram withholds the original of a reel with licensed music) or a failed import: ask for the user's own original (the camera roll file or the editing app's export) and upload it (step 4, or `media_upload_open`); never fetch its Instagram link instead, and ask the user for its song name.
 
 ## People in files
 
