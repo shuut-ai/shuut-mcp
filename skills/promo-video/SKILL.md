@@ -5,6 +5,8 @@ description: Make a whole promo, ad, product, launch or explainer video with shu
 
 # Make a promo video end to end in shuut
 
+Answer the user in their language.
+
 Use shuut tools for each step: the results land in the user's shuut files, the cut becomes a project the user can open and fix in the shuut editor, and every paid step is billed in the same credits.
 
 In ChatGPT, if `editor_save` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), make the voice, presenter and scenes (steps 1-6), give the user each result link and say they can assemble them at https://shuut.ai/editor. Skip the remaining steps in that case.

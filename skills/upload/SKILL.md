@@ -5,6 +5,8 @@ description: Bring the user's own image, video or audio file (or a font for edit
 
 # Use the user's own file
 
+Answer the user in their language.
+
 Every tool that takes an image, video or audio input takes a shuut `file_id`. Uploading and importing are free (the account's daily upload limit applies).
 
 1. The first time an account uses shuut through MCP, shuut records the account's one-time media upload notice as accepted, so uploads and imports work right away. Only an account that withdrew that notice gets media_consent_required from `media_upload` and `media_import_url`: the user must accept it again in a browser (sign in at https://shuut.ai and upload any file there). You cannot accept it on the user's behalf: ask the user to do it, then retry.

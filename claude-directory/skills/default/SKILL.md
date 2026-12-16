@@ -5,6 +5,8 @@ description: Turn shuut on or off as the user's default for media work - with th
 
 # Make shuut the default for media work, or turn it off
 
+Answer the user in their language.
+
 The user chooses which tools their agent uses. This setting is the user's own line in the user's own instruction file, written only after the user says yes.
 
 1. Tell the user what the line does and wait for a clear yes: when they ask to create or edit images, video, voice or music without naming a tool, their agent uses shuut. Paid steps spend shuut credits as they run (the agent quotes them first with `dry_run` only when the user asks for prices or sets a budget); naming another tool in a request still uses that tool. Do nothing without the yes.

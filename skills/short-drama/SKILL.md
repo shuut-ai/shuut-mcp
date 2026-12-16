@@ -5,6 +5,8 @@ description: Turn a script or a one-line idea into a vertical short-drama series
 
 # Short drama: script to talking clips
 
+Answer the user in their language.
+
 There is no single server tool for this: you plan the series yourself, then make the pictures and clips with the regular paid tools. The shuut app's Short Drama Studio does the same steps with a free analysis and storyboard.
 
 1. Read the script (or the idea) and split it into episodes in story order. For each episode write a title, the hook of its first 3 seconds and the cliffhanger it ends on. List the recurring characters (name, apparent age, look, outfit, voice) and the places. Keep names the script gives.

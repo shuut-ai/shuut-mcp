@@ -5,6 +5,8 @@ description: Make voice-overs, multi-speaker dialogue, background music and soun
 
 # Voice-over, dialogue and music
 
+Answer the user in their language.
+
 1. Call `voices_list` to choose a voice (and the model it belongs to). It also lists which models take `emotion` and `pace`, and the user's own cloned voices (ids starting with `vc_`).
 2. Call `generate_audio` with mode "speech" and `text`; each line becomes one audio file. For two to four speakers use mode "dialogue" with `turns`.
 3. For music or sound effects use mode "music" or "sfx" with a `prompt` and `seconds`, or pass a `video` to score that video (the result follows the video's length; leave out `seconds` and `loop` then). With a `video`, the sfx result is that video with the sound added (MP4).

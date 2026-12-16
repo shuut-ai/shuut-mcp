@@ -5,6 +5,8 @@ description: Research for short-video creators with shuut's free UGC library and
 
 # Creator research with shuut data
 
+Answer the user in their language.
+
 shuut gives the data; you, the model the creator chose, read it and answer. The `ugc_*` tools are free and read shuut's library of public TikTok and Instagram videos about apps, brands and products, with counts as measured on a date. It is a sample, not every post on those platforms. Nothing here posts, follows or messages anyone. The research is free; a paid step (a new video) is marked where it appears.
 
 1. Pick the question: trends, another creator, hooks and hashtags, one video, a brand, a product, the user's own results, posting time, ideas, or their own footage. Ask only what changes the search (category, language, platform, period).

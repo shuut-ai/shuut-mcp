@@ -5,6 +5,8 @@ description: Edit an existing image with shuut - fill or erase a masked area, cu
 
 # Edit an existing image
 
+Answer the user in their language.
+
 1. Get a `file_id` for the image (see the upload skill), or use the `file_id` of an image you generated.
 2. Pick the tool:
    - `image_edit` with `operation`: fill (redraw the masked area from `prompt`), erase (remove the masked object), cutout (transparent PNG), expand (outpaint to `options.ratio`), relight, angle, text (`text_replacements`), upscale (to 4K), layers (split into transparent layers), skin (natural skin retouch; see consent), shots (3x3 sheet of alternate shots). A `mask` is a PNG the same size as the image, white = the area to change.

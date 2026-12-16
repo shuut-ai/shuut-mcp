@@ -5,6 +5,8 @@ description: Keep the shuut plugin up to date - with the user's OK, turn on auto
 
 # Keep the shuut plugin up to date
 
+Answer the user in their language.
+
 shuut's tools come from the shuut server and are always current. The plugin's files (skills, subagents, hooks) are a copy on the user's computer that changes only when the app updates its plugins. Some apps do that by themselves; Claude Code and GitHub Copilot CLI do it only for a marketplace whose auto-update the user turned on.
 
 1. Find how shuut is installed in the app you are running in:

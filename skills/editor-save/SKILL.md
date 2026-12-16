@@ -64,7 +64,7 @@ The server cannot read local paths. Upload every file the edit used: clips, imag
 
 - Uploads go only to the user's own shuut account: `media_upload` gives an `upload_id` at once; pass it in `media`/`fonts`/`reference` immediately and keep sending the bytes. The link works at once; files fill in as they arrive. `file_id`s from earlier results also work.
 - Upload the clean sources, not intermediates with burned-in text, color, crops or mixed sound. Those become spec fields (section 4).
-- **Text**: never bake it into pictures or overlays. Every caption, title and label is a `captions` item.
+- **Text**: never bake it into pictures or overlays. Every caption, title and label is a `captions` item. A reels label look (price, rank, review, hook, cta): `editing_style_catalog` with that word as `query` lists those text presets first; the key goes in the caption's `style` (section 4, Text).
 - **Fonts**: a font you used from a file (`.ttf`, `.otf`, `.woff2`) goes in `fonts: [{family, file_id, weight?, style?}]` and captions use that `family` as `fontFamily`. A Google Fonts family needs no file: `spec.fonts [{family, weight, source: "google"}]`. A caption whose font is none of these is refused. Brand look: `brand_kits_list` gives `colors` (caption color, stroke or box) and `logo_file_id` (an `overlays` item); it holds no font (upload the font file or use a Google Fonts family).
 - **Background**: `background` is `{"type":"color","color":"#000000"}` or `{"type":"blur","blur":30}`. A background picture or gradient is a shot or overlay on the timeline.
 - **Audio**: one item per stem (voice, music, each sound effect), never a premixed track.
@@ -125,9 +125,9 @@ If you made or edited the video with ffmpeg, don't translate it into a spec by h
 
 Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 
-**Cuts** (`trim`, `concat`, `setpts`) → one `shots` item per cut: `in`/`out` = source range, `speed` = 1/setpts factor (pitch is kept; `keep_pitch: false` lets it shift), `muted: true` or `volume` (dB) for the clip's own sound. Shots follow each other on the main track without gaps (`at` to place one later). Overlapping shots are refused.
+**Cuts** (`trim`, `concat`, `setpts`) → one `shots` item per cut: `in`/`out` = source range, `speed` = 1/setpts factor (pitch is kept; `keep_pitch: false` lets it shift), `muted: true` or `volume` (dB) for the clip's own sound. Shots follow each other on the main track without gaps (`at` to place one later; never overlapping).
 
-**Transitions** (`xfade`) → the later shot's `transition`: a name or `{ "type": "…", "duration": 0.5 }` (0.1-3 s). Common names: `dissolve` (xfade fade), `fade-black`, `fade-white`, `wipe-left`/`wipe-up`/`wipe-down`, `slide-left`/`slide-right`/`slide-up`/`slide-down`, `swipe-left`…, `zoom-in`, `zoom-out`, `circle-close`, `clock-wipe`, `mosaic`, `blur`, `push`, `whip-pan`. The middle of a transition follows the editor's curve, not xfade's exact expression.
+**Transitions** (`xfade`) → the later shot's `transition`: a name or `{ "type": "…", "duration": 0.5 }` (0.1-3 s). Common names: `dissolve` (xfade fade), `fade-black`, `fade-white`, `wipe-left`/`wipe-up`/`wipe-down`, `slide-left`/`slide-right`/`slide-up`/`slide-down`, `swipe-left`…, `zoom-in`, `zoom-out`, `circle-close`, `clock-wipe`, `mosaic`, `blur`, `push`, `whip-pan`. Mid-transition frames follow the editor's curve, not xfade's.
 
 **Fit** (`scale`, `pad`, `crop`, `transpose`):
 
@@ -136,7 +136,7 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 | scale + pad letterbox | nothing (default fit) |
 | pad color | `background {"type":"color","color":"#ffffff"}` |
 | blurred 9:16 background (split + boxblur + overlay) | `background {"type":"blur","blur":30}` — don't add a blurred copy as a shot or overlay |
-| blurred fill on some scenes only | that `background` blur, and no `zoom` only on the shots that should fit: each shot gets its own blurred copy under it, a shot that covers the canvas hides it |
+| blurred fill on some scenes only | that `background` blur, and no `zoom` only on the shots that should fit (each gets its own blurred copy under it; a shot covering the canvas hides it) |
 | cover (scale increase + crop) | `zoom = max(cw/sw, ch/sh) / min(cw/sw, ch/sh)` (16:9 source in 9:16 = 3.1605) |
 | off-center crop after cover | that `zoom` + `pan {x, y}` (canvas px, center 0) |
 | `crop=w:h:x:y` | `crop {left: x/W, top: y/H, right: 1-(x+w)/W, bottom: 1-(y+h)/H}` or `{aspect: w/h}` |
@@ -150,7 +150,7 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 - Style keys: `fontFamily`, `fontSize`, `color`, `fontWeight` (1-1000), `fontStyle`, `textAlign`, `letterSpacing`, `lineHeight`, `wrapWidth` (0-60 font sizes; `false` none), `stroke {color, width}`, `background {color, cornerRadius, paddingX, paddingY, …}` (the box, pill or button behind text), `shadow {color, blur, offsetX, offsetY}`. Put shared style in `spec.style` once.
 - `drawtext fontfile=` → upload that file and pass it in `fonts` (section 3).
 - `*word*` in `text` highlights that word; `emphasis {color, scale}` sets its look (`scale` 100-150 %). With `emphasis {words}`, `{marks}` or `false` the stars stay as text. `animation {in, out}` moves the whole caption; `text_animation {in: "typewriter"}` moves it letter by letter (`count-up` for numbers).
-- Short-form looks: `style: "hormozi"` (or `bold-pop`, `pill`, `one-word`, `clean`, `mrbeast`) with `karaoke {words}` from the transcript; the word highlight's mode, color and pop that `karaoke` leaves out come from the style. Karaoke mode `reveal` hides the words not said yet and colors the one being said.
+- Short-form looks: `style: "hormozi"` (or `bold-pop`, `pill`, `one-word`, `clean`, `mrbeast`) with `karaoke {words}` from the transcript; the style fills in the highlight mode, color and pop `karaoke` leaves out. Karaoke mode `reveal` hides the words not said yet and colors the one being said. More looks: section 3, Text.
 - An SRT/ASS file is not accepted as a file: turn each cue into a caption item (text and times; style in `spec.style`).
 
 **Sound** (`amix`, `adelay`, `sidechaincompress`, `loudnorm`):

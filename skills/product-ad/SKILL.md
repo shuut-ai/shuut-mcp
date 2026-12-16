@@ -5,6 +5,8 @@ description: Turn a product photo or product page into ad creative with shuut - 
 
 # Product photo to ad
 
+Answer the user in their language.
+
 1. Get a `file_id` for the product photo (see the upload skill) or pick one from `products_list`. `brand_kits_list` returns the user's saved colors, tone and logo `file_id`.
    - To save the product for later, call `product_save`; product tools then take its id as `product_id`.
    - For a brand kit, `brand_kit_extract` drafts the fields from the brand's public site (nothing is saved — review with the user), then `brand_kit_save`; `ad_create` takes its id as `brand_kit_id`.

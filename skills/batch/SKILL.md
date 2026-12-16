@@ -5,6 +5,8 @@ description: Run many shuut generations or edits at once - several images, video
 
 # Many at once
 
+Answer the user in their language.
+
 1. Pick the batch tool: `generate_image_batch`, `generate_video_batch` or `generate_audio_batch` for those three, or `create_batch` with `tool` set to any other paid tool (for example remove_background or product_shot_create on many photos). Each takes `items` (1-8); each item takes the same fields as the single tool, without `idempotency_key`, `dry_run` and `max_spend_credits`.
 2. Call it with `items` and an `idempotency_key`: it makes the items and charges each one at once. If any item is invalid, nothing is created and the error names `items[i]`.
 3. Only when the user asks for the price first or sets a budget: call it with `dry_run: true` first (the result has `total_cost_credits`, `balance_credits`, `sufficient_balance` and a quote per item; nothing is charged), then call it again without `dry_run`, with the same `idempotency_key` and that `total_cost_credits` as `max_spend_credits`. `max_spend_credits` caps what the batch charges in total: if the quoted total is above it, nothing new is created and the call fails with max_spend_exceeded.

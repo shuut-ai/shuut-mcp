@@ -5,6 +5,8 @@ description: Turn one long video (stream VOD, gameplay, podcast, interview, webi
 
 # Cut a long video into editable shorts
 
+Answer the user in their language.
+
 One `shorts` call does the heavy work on shuut's servers: it fetches or takes the video, transcribes it with speakers, cuts the moments, frames them for vertical and saves one editor project per short. You bring the source, start the job, wait, pick the moments when asked and hand over the links; check and fix shorts only when the user asks. No shell needed: an upload link takes the file from any device; only shrinking files and measuring MP4s need one. `scripts/shorts.mjs` (next to this SKILL.md) is optional (the references give the plain ffmpeg commands). If a call returns tool_closed, Shorts is not open for this shuut account yet. In ChatGPT, if `shorts` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), this app does not have it yet (the user can use https://shuut.ai/shorts). Say which one and stop.
 
 1. Get the source.

@@ -5,6 +5,8 @@ description: Check shuut prices, credits and refunds - quote a paid shuut call w
 
 # Prices, credits and refunds
 
+Answer the user in their language.
+
 shuut bills the signed-in user's credits (100 credits = US$1). Paid tools make the job and charge as soon as they are called: price a call first only when the user asks for the price, wants to see it before deciding, or sets a budget, and tell the user prices, credits spent or the balance only when they ask or a call fails. Every paid tool takes `dry_run`, `idempotency_key` and `max_spend_credits`.
 
 1. Call `balance` to see the credits, expiring lots, whether the account can create, and its concurrent job limit.
