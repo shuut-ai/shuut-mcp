@@ -5,6 +5,8 @@ description: Save a finished or edited video as a shuut editor project the user 
 
 # Save edits as editable shuut projects
 
+Answer the user in their language.
+
 `editor_save` turns your edit into a project in the shuut video editor (https://shuut.ai/editor): shots, captions, fonts, voice, music, sound effects, overlays, transitions, color and keyframes become separate editor items the user can change by hand. It is free: no credits, not counted in the user's project limit; fair use is 300 new projects a day (updating a project does not count). It is saved instantly and nothing is rendered. Only `editor_export` renders on the server (slow, see 6).
 
 In ChatGPT, if `editor_save` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), say in one line that saving to the shuut editor is not available in this app yet, give the user the result link, and stop here.
@@ -82,9 +84,9 @@ Small timing slips are fitted instead of refused (the `fix` input, on by default
 - A main-track shot that overlaps the shot before it by up to 2 frames loses its `at` and follows that shot.
 - A shot that runs past its source's end by up to 2 frames of timeline keeps its length: its `in` (and `out`) move earlier when the source has room. Otherwise it ends at the source's end, only when that pulls the later shots by up to 2 frames, or when it is the last main-track shot and the timeline gets at most 0.5 s shorter.
 - A voice, sound or music `out` up to 0.5 s past the file's end is dropped (it plays to the end).
-- On the save that creates a project, with `fps` given, a time between frames is rewritten to that frame's seconds (the editor builds that frame anyway). Shot times are rewritten only when every shot keeps its length in frames; otherwise they stay as written. Saves that update a project, or that leave out `fps`, keep the times as written.
+- On the save that creates a project, with `fps` given, a time between frames moves to that frame (shot times only when every shot keeps its length in frames). Saves that update a project, or leave out `fps`, keep times as written.
 
-Not fitted: a caption, sound or overlay whose end is less than one frame after its start is refused. The result lists the fitted values in `times_adjusted` (`path`, `from`, `to`, `why`; at most 20, fitted slips before frame rewrites) with a warning, and the totals in `times_adjusted_count` and `times_adjusted_grid`. Put those values into your copy of the spec, so the next save starts from them; when the count is larger than the list, read the saved spec instead (`editor_project_get` with `include_spec: true`). A slip past these limits is still refused, with `hint` saying what to set that time to. `fix: false` fits nothing: slips are refused and times between frames stay as written.
+Not fitted: a caption, sound or overlay whose end is less than one frame after its start is refused. The result lists the fitted values in `times_adjusted` (`path`, `from`, `to`, `why`; at most 20, fitted slips before frame rewrites) with a warning, and the totals in `times_adjusted_count` and `times_adjusted_grid`. Copy them into your spec for the next save; when the count is larger than the list, read the saved spec instead (`editor_project_get` with `include_spec: true`). A slip past these limits is still refused, with `hint` saying what to set that time to. `fix: false` fits nothing: slips are refused and times between frames stay as written.
 
 Example arguments for `editor_save`:
 
@@ -145,16 +147,16 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 **Text** (`drawtext`, ASS/SRT) → `captions` `{at, to, text, style, position}`.
 - `fontSize` is in editor units: `px × 90 ÷ canvas height` (1080×1920: px ÷ 21.3). Captions are usually 4.6-6.5, titles up to ~15.
 - `position`: `top`, `upper`, `middle`, `lower`, `bottom` or `{x, y}` in canvas px with **the center at 0**.
-- Style keys: `fontFamily`, `fontSize`, `color`, `fontWeight` (1-1000), `fontStyle`, `textAlign`, `letterSpacing`, `lineHeight`, `wrapWidth`, `stroke {color, width}`, `background {color, cornerRadius, paddingX, paddingY, …}` (the box, pill or button behind text), `shadow {color, blur, offsetX, offsetY}`. Put shared style in `spec.style` once.
+- Style keys: `fontFamily`, `fontSize`, `color`, `fontWeight` (1-1000), `fontStyle`, `textAlign`, `letterSpacing`, `lineHeight`, `wrapWidth` (0-60 font sizes; `false` none), `stroke {color, width}`, `background {color, cornerRadius, paddingX, paddingY, …}` (the box, pill or button behind text), `shadow {color, blur, offsetX, offsetY}`. Put shared style in `spec.style` once.
 - `drawtext fontfile=` → upload that file and pass it in `fonts` (section 3).
-- `*word*` in `text` highlights a word (`emphasis {color, scale}` for its look). `animation {in, out}` moves the whole caption; `text_animation {in: "typewriter"}` moves it letter by letter (`count-up` for numbers).
+- `*word*` in `text` highlights that word; `emphasis {color, scale}` sets its look (`scale` 100-150 %). With `emphasis {words}`, `{marks}` or `false` the stars stay as text. `animation {in, out}` moves the whole caption; `text_animation {in: "typewriter"}` moves it letter by letter (`count-up` for numbers).
 - Short-form looks: `style: "hormozi"` (or `bold-pop`, `pill`, `one-word`, `clean`, `mrbeast`) with `karaoke {words}` from the transcript; the word highlight's mode, color and pop that `karaoke` leaves out come from the style. Karaoke mode `reveal` hides the words not said yet and colors the one being said.
 - An SRT/ASS file is not accepted as a file: turn each cue into a caption item (text and times; style in `spec.style`).
 
 **Sound** (`amix`, `adelay`, `sidechaincompress`, `loudnorm`):
 - Voice → `audio` (`at`, `in`, `out`, `volume_db: -3`, `fade_in: 0.2`, `fade_out: 0.5`, `eq`, `duck_trigger: true`). Music → `bgm` with `duck_under_vo_db: -12` (sidechain ducking, usually −10…−14). Sound effects → `sfx` (`sound`: a built-in name or a public https URL, or `media`: an uploaded file's key).
 - `sfx[].duration` cuts a sound to that length (from its start; it never stretches, longer than the sound fails). A profanity bleep: mute that word's span in the shot and add `{"sound": "bleep", "at": 12.34, "duration": 0.42}` (`bleep` is a 2 s 1 kHz tone).
-- `amix` without `normalize=0` divides by N: add `−20·log10(N)` dB to each, or use `master {normalize: -14}` (loudnorm).
+- `amix` without `normalize=0` divides by N: add `−20·log10(N)` dB to each, or use `master {normalize: -14}` (one fixed gain, not loudnorm).
 - `atempo` → the audio item's `speed`. There is no reverse: bake `areverse` into that stem file.
 - To use a video's sound only, put the video's key in `audio[].media`.
 
@@ -183,6 +185,7 @@ For direct timeline edits (shorten one shot, restyle captions, cut silences, cha
 - `range {start, end}`: seconds on the timeline, to export only that part.
 - `fps`: omit for the project fps (gif 10, at most 30).
 - A lower `height` or `quality` does not make it faster, but keeps a long export under the file limit (100 MB video, 20 MB GIF or sound); to fit the time limit use `range` or a lower `fps`. `height` is the output's vertical size in px, not the '1080p' short side: omit it for the project size (1080×1920 exports at 1920); `height: 1080` on a 9:16 project gives 608×1080 and a warning.
+- A source with little speech or music (room tone): leave out `loudness` and `master.normalize`, which raise its background noise too; lower the shot's `volume` or put a `bgm` under it.
 - The server renders every frame at the project size without a GPU: one export is at most about 38 s of 1080×1920 at 30 fps, and about 115 s at 10 fps with `height` 720 (at full size and high quality the file limit comes first, near 84 s). A longer one is refused with the length that fits. For a longer MP4, call `editor_export` with `segmented: true` and call it again with the same arguments until it is done (it renders in parts and joins them; `editor_export_cancel` with the same `idempotency_key` and `project_id` stops it). Otherwise shorten the `range` or lower the `fps` (for the file limit also the height or quality), or tell the user to export in the editor (it uses their device).
 - Exports are free but limited per day, one at a time per user (a second export while one runs is refused as busy: wait for the first). Rendering takes about a minute for a 5 s 1080×1920 video and several minutes for 30 s (`eta_seconds`): tell the user before you start and keep calling `editor_task_wait`. Saving never needs an export.
 
