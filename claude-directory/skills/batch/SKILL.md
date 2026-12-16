@@ -16,6 +16,10 @@ Example arguments for `create_batch`:
 { "tool": "remove_background", "items": [{ "image": "<photo1_file_id>" }, { "image": "<photo2_file_id>" }], "idempotency_key": "cutouts-1" }
 ```
 
+## Carousel (인스타 캐러셀)
+
+For 2–10 slides: one `generate_image_batch` with one of the `items` per slide (up to 8 per call), the same `ratio` "4:5" and the same style words in every prompt. When later slides drift from the first, pass the first finished slide as a reference image in the next call. Keep slide text to one short line and check its spelling. `social_publish` takes one file per post, so the user posts the carousel from the Instagram app: give them the image links in order.
+
 ## Partial results
 
 - Check `created`, `failed` and each item's `error`. A failed call is not proof that no item was charged. If `error.charge_unconfirmed` is true, inspect `error.items` for confirmed job IDs and unresolved items. Do not assume a missing `total_cost_credits` means zero.

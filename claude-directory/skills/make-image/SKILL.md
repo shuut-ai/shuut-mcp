@@ -1,6 +1,6 @@
 ---
 name: make-image
-description: Generate images with shuut (GPT Image, Nano Banana, Seedream and other image models) from a text prompt and optional reference images. Use when the user asks to create, draw or render a picture, poster, product shot or illustration.
+description: Generate images with shuut (GPT Image, Nano Banana, Seedream and other image models) from a text prompt and optional reference images, including YouTube thumbnails and Reels or Shorts covers from a frame of the user's video. Use when the user asks to create, draw or render a picture, poster, product shot, illustration, thumbnail or cover (썸네일·커버).
 ---
 
 # Make an image
@@ -19,6 +19,13 @@ Example arguments for `generate_image`:
 For several prompts at once, use `generate_image_batch` (see the batch skill). For one-click presets (for example resize-image or scenes-pro), call `get_presets` and `get_preset_instructions`.
 
 For detail shots matched to a reel the user is editing (references from its frames, tagged with `files_note` for reuse), follow the make-video skill, “Detail shots for an edit”.
+
+## Thumbnails and covers (썸네일·커버)
+
+1. From the user's own video: `video_frame` with `video`, `at` (the second with the best expression: ask, or look at a frame sheet first) and `ratio` "16:9" for YouTube or "9:16" for a Reels or Shorts cover. It center-crops to that ratio and is free.
+2. `image_edit` with that frame as `image` and the change as `prompt` ("brighter, face larger on the right, plain background, big yellow text “3초 만에”"), or `generate_image` with the frame in `references` and a `prompt`. YouTube shows thumbnails at 16:9, 1280×720 or larger: a 16:9 frame from a vertical video is only 1080×608 and some models' default 1K output is smaller, so pass `resolution` "2K" to `image_edit` or `generate_image`.
+3. Text: two to five words, in quotes in the prompt. Check the spelling on the result; fix a wrong word with `image_edit` with the thumbnail as `image`, `operation` "text" and `text_replacements`. It has to read at phone size.
+4. Each step charges at once like any image (quote with `dry_run` only when the user asks). A real person's face needs their permission (`consent`, see the upload skill); a celebrity's face without permission is not offered.
 
 ## When it fails
 

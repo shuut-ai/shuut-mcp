@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), change or erase part of a shot from a prompt (new background, remove or add an object), add a shot the user could not film between two moments, move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project.
+description: Edit an existing video with shuut - swap people, outfits, objects or the background (SWAP), change or erase part of a shot from a prompt (new background, remove or add an object), add a shot the user could not film between two moments, move a video's motion onto new people and places, upscale to 4K, remove the background, reframe to another aspect ratio, boost fps, reduce picture grain or motion blur, dub into another language, add sound or music, re-sync lips, or make it longer. Use when the user wants to change a video they already have; for cuts, captions, color or other timeline changes to a shuut editor project, use edit-project. Covers 배경 바꾸기, 물건 지우기, 장면 끼워 넣기, 4K 업스케일, 화면 노이즈·흐림 줄이기, 사람 누끼, 비율 바꾸기, 더빙.
 ---
 
 # Edit an existing video
@@ -15,7 +15,7 @@ For a model edit of a video file (upscaling, background removal, dubbing or SWAP
      mode `object` changes only the chosen people (whole look, face and hair, or outfit — each person needs a photo), animals (`{ "animal": "a1", "photo": 0 }` — the photo may show another animal, a person or a character; it takes the animal's place and movements), objects or the background and keeps everything else as filmed;
      mode `motion` keeps only the movement, camera and cuts and redraws the people and the place (`location` photo or text, optional `style`).
    - `video_upscale_create`: choose `resolution` (default 4K). If the video is the playback copy of a shuut result, its `outputs[].original` may already be full resolution: download that instead.
-   - `video_tools_create`: `operation` remove_background, reframe (needs `ratio`), fps_boost or depth_map.
+   - `video_tools_create` `operation`: remove_background (transparent WebM by default, or a solid `background` color MP4; a cut-out of the person for text behind them, edit-project “Creator recipes”), reframe (a new ratio; needs `ratio`; `engine` veed follows the speaker to 9:16), fps_boost, depth_map, denoise (less **picture** grain from low light; not sound: a noisy voice is edit-project “Clean a voice” or the voice-music skill) or deblur (less motion blur). To change, erase or add something in part of a shot (the text_edit operations and erase_prompt), see “Change part of a shot”.
    - `dub_video`: translate the speech into another language in the speakers' own voices.
    - `generate_audio` with `video`: add sound effects (mode sfx) or music (mode music) made for that video.
    - `avatar_video_create` mode lipsync: re-sync the mouth to a new audio file.
@@ -61,7 +61,7 @@ For “내가 한 바퀴 회전하는 연출을 못 찍었다, 5초 뒤에 추�
    | bytedance/seedance-2.5 | the user's own face with `consent`; well-known or unconsented faces are refused (real_person_blocked) | 4–30 s | 24 fps; try first |
    | klingai/kling-v4.5-preview | may refuse a real person | 3–45 s | make takes with `resolution` 480p to compare (each take is charged), then finalize the chosen job once with `draft_job_id` alone |
    | google/veo-3.1 | may refuse a real person | 4, 6 or 8 s | |
-   real_person_blocked is final for that person: never send the same face to another model. Only the user's own face, confirmed by them, goes in with `consent`.
+   Only the user's own face, confirmed by them, goes in with `consent`. real_person_blocked on a well-known person's face or anyone else's: never send that face to another model. On the user's own face sent with `consent`: say the model refused it, and try another model only if the user wants (it may refuse too).
 4. **Prompt** for continuity, one action: “The same woman in the same outfit in the same room turns in place, one full 360-degree spin, arms relaxed, and ends facing the camera in the pose of the first frame. Camera locked off at the same height and distance, same light, natural speed, no cuts, no text.” Set `audio` false and the shortest `seconds` the model takes. The user's own face: `consent` true only after they confirm in this conversation that it is them.
 5. `jobs_wait`, then judge the take before placing it: face, hair and outfit match from every side (the back is invented: show it to the user), feet stay on the spot, the last frame lands on the pose, hands and limbs stay whole, speed looks natural. When it fails, a redo or another model is charged again: show the take, name its defect and ask first; after two retries show the best take.
 6. **Insert it** with `editor_save` `spec_patch` insert at the seam: the shot muted, ripple true, trimmed with `in`/`out` to the action; it lands exactly at `at`, and a video overlay across that time is split around it. If a 24 fps take judders in a 30 or 60 fps reel, run `video_tools_create` operation fps_boost on it first (changing `speed` does not fix the cadence). Inside speech, lay it as a muted overlay over the speech instead (the creator-style skill, “Patch one moment”).
@@ -81,5 +81,6 @@ Example arguments for `swap_video_create`:
 
 - invalid_input before charging usually names the limit (length, size, frame size, HDR): tell the user the limit instead of guessing.
 - swap_analysis_missing: call `swap_find_people` with the video again. swap_invalid: read `problem` (a target without a photo, an unused photo, an unknown person or animal id …).
-- A video or photo showing a real person needs the person's permission; pass `consent: true` only after the user confirms (see the upload skill).
+- A video or photo showing a real person needs the person's permission; pass `consent: true` only after the user confirms (see the upload skill). Asked for a celebrity's or someone else's face without permission: say it cannot be done, and offer a photo of the user or of someone who agreed.
+- Text burned into the footage (an old caption, a logo): covering it in the edit is the dependable way (editor-save skill, “Text already burned into a source”); erase_prompt is made for a named object, so check its result on text. Only on footage the user has rights to: never remove someone else's watermark; ask for the owner's original file instead.
 - A failed job is refunded in full, except error.code outcome_unknown (see the price-check skill).

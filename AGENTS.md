@@ -8,7 +8,7 @@ Operated by Doers US, Inc. (https://shuut.ai/legal/business?lang=en). It is not 
 
 1. **Connect**: add the remote MCP server `https://shuut.ai/mcp` (Streamable HTTP). Installing this plugin adds it for you.
 2. **Sign in**: OAuth with the user's shuut account (most apps ask the first time a shuut tool runs; some ask when a session starts). The MCP server takes no API keys; never ask the user for a password or token.
-3. **Find the tools**: list the server's tools, or follow a skill in `skills/` (upload, make-image, make-video, edit-photo, edit-video, creator-style, edit-project, voice-music, product-ad, batch, price-check, auto-update, autosave, clip-shorts, default, editor-save, promo-video, short-drama). The server also serves the same skills.
+3. **Find the tools**: list the server's tools, or follow a skill in `skills/` (upload, make-image, make-video, edit-photo, edit-video, creator-style, creator-research, edit-project, voice-music, product-ad, batch, price-check, auto-update, autosave, clip-shorts, default, editor-save, promo-video, short-drama). The server also serves the same skills.
 4. **Price only when asked**: paid tools spend credits as soon as they run. Price first with `dry_run` (free) only if the user asks or sets a budget; tell prices, credits spent or balance only if asked or on errors.
 5. **Get the result**: Create tools return a `job_id`: `jobs_wait` until `done`. Then give the user the result link (`jobs_result` returns fresh links when they expire). Do not claim a result before the job reports one.
 
