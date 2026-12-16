@@ -203,9 +203,13 @@ function timeline(plan, seconds) {
     frames += length;
     const span = { id, sourceIn, sourceOut: last / fps, playedTo: Math.min(seconds, sourceIn + length * speed / fps), at, to: frames / fps, speed, muted };
     if (!muted) {
+      // Rounding a retimed cut to whole frames can play past the chosen end (5 frames at 2× play 6) or stop short.
+      // Speech counts only where it is both chosen (`to` as written or on the grid) and actually played.
+      const part = { ...span, until: Math.min(span.playedTo, Math.max(to, span.sourceOut)) };
       const previous = runs.at(-1)?.at(-1);
-      if (previous?.to === at && Math.abs(previous.playedTo - sourceIn) < EPS) runs.at(-1).push(span);
-      else runs.push([span]);
+      // A word continues into the next cut only from the frame the previous cut was chosen to end on, with none skipped.
+      if (previous?.to === at && Math.abs(previous.sourceOut - sourceIn) < EPS && previous.playedTo > previous.sourceOut - EPS) runs.at(-1).push(part);
+      else runs.push([part]);
     }
     return span;
   });
@@ -244,8 +248,8 @@ export function mapTiming(input, ext, plan, seconds, offset = 0, requireWords = 
   let serial = 0;
   for (const run of runs) {
     const first = run[0], last = run.at(-1);
-    const lo = first.sourceIn, hi = last.playedTo;
-    const piece = (t) => run[Math.min(run.length - 1, firstAfter(run, t, 'playedTo'))];
+    const lo = first.sourceIn, hi = last.until;
+    const piece = (t) => run[Math.min(run.length - 1, firstAfter(run, t, 'sourceOut'))];
     const edit = (t) => {
       const part = piece(t);
       return Math.max(first.at, Math.min(last.to, part.at + (t - part.sourceIn) / part.speed));

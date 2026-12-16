@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const USAGE = 'node replays.mjs scan [--wait 5..120] [--limit 1..10] [--finished-file NAME] | pending [--limit 1..10] [--page n] | dismiss --id ID | select --id ID [--start seconds --end seconds] [--origin seconds] [--reactions "[[second,count]]"] ; every command requires --dir /absolute/replay-folder --authorized';
 const TYPES = new Map([['.mp4', 'video/mp4'], ['.mov', 'video/quicktime'], ['.webm', 'video/webm'], ['.mkv', null]]);
 const MAX_ENTRIES = 2048;
+// media_upload accepts a single video up to this many bytes (worker/routes/files.ts VIDEO_BIG_MAX).
+const UPLOAD_BYTES = 1_000_000_000;
 const QUIET_MS = 3000;
 const READ = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const HEX = /^[a-f0-9]{64}$/;
@@ -256,11 +258,13 @@ async function scan(ctx, { now, sleep, probe }) {
   const left = () => Math.floor(deadline - now());
   const first = new Map(), skipped = new Set();
   let ignored, settling, more = false;
+  const needsExcerpt = [];
   const found = [];
   while (left() > 0) {
     ctx.check();
     const batch = inventory(dir, ctx.root);
     ignored = batch.ignored;
+    needsExcerpt.length = 0;
     settling = 0;
     if (ctx.opt['finished-file'] !== undefined) {
       const chosen = batch.list.find((f) => f.name === ctx.opt['finished-file']);
@@ -270,6 +274,10 @@ async function scan(ctx, { now, sleep, probe }) {
     for (const id of first.keys()) if (!present.has(id)) first.delete(id);
     for (const file of batch.list) {
       if (ctx.opt['finished-file'] !== undefined && file.name !== ctx.opt['finished-file']) continue;
+      if (file.bytes > UPLOAD_BYTES) {
+        if (needsExcerpt.length < limit) needsExcerpt.push({ name: file.name, bytes: file.bytes });
+        continue;
+      }
       const { id } = file;
       if (ctx.records[id] || skipped.has(id)) continue;
       if (found.length === limit || left() <= 0) { more = true; break; }
@@ -295,10 +303,12 @@ async function scan(ctx, { now, sleep, probe }) {
     ctx.records[file.id] = record;
     items.push(summary(file, record));
   }
-  return { items, ignored, settling, unverified: skipped.size, more, timedOut: left() <= 0 };
+  return { items, needsExcerpt, ignored, settling, unverified: skipped.size, more, timedOut: left() <= 0 };
 }
 
 function select(ctx, file, record, now) {
+  // Older sessions may already have an oversized pending entry.
+  requireThat(file.bytes <= UPLOAD_BYTES, 'Provide a finished excerpt no larger than 1 GB. Nothing was copied.');
   const { start = 0, end = record.seconds, origin = null, reactions = [] } = ctx.opt;
   requireThat(end <= record.seconds && reactions.every(([at]) => at < record.seconds), 'Range or reaction outside this source.');
   const original = join(ctx.store, `${file.id}${file.ext}`);

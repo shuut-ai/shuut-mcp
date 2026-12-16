@@ -22,6 +22,8 @@ Use the authorization flag only for the agreed session. Each command prints one 
 
 ## 2. Ask which files to use
 
+Check **before selecting or copying**. `needsExcerpt` lists up to `limit` oversized names and byte counts, not finished or approved files. Above 1,000,000,000 bytes the helper neither probes nor fingerprints the video and will not copy it. Ask the broadcaster for a finished excerpt under that limit and its original offset. For MKV, ask for a compatible MP4, MOV or WebM export before a transfer. Do not change an extension. If local preparation is requested, preserve the source, track timing and quality; show the resulting excerpt and confirm what may be sent.
+
 Show the names, times and durations. For a declined item use `dismiss`. For **one explicitly chosen, closed file** use `select` with its exact id. Do not infer selection from a reaction spike, a file appearing, or permission to inspect a folder.
 
 ```sh
