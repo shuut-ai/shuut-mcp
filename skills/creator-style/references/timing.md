@@ -44,6 +44,12 @@ Shell hosts with the packaged script and Node 18+ can run this from the skill di
 node scripts/timing.mjs ./speech.json --plan ./plan.json --seconds 10 --require-words
 ```
 
+A cut with `hold` or with `media` other than the source carries no source speech; give each other video's measured length with `--media <slot>=<seconds>[,…]`:
+
+```sh
+node scripts/timing.mjs ./speech.json --plan ./plan.json --seconds 10 --media broll=4.2
+```
+
 Example `plan.json`: pin the final project grid (24, 25, 30, 50 or 60). Cut order is playback order; this is a later line first, not reversed speech.
 
 ```json

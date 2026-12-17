@@ -146,7 +146,7 @@ Times are seconds or `"1.2s"`, `"36f"`, `"00:00:01:06"`, snapped to frames.
 **Look** — keep the source and pass the values: `adjust` (`exposure`, `brightness`, `contrast`, `saturation`, `vibrance`, `temperature`, `tint`, `highlights`, `shadows`, `sharpen`, `fade`, `vignette`, `grain` …; `eq=contrast=1.3:saturation=1.5:brightness=0.05` → 30, 50, 5), `filter` (preset id) or `lut {cube: "<.cube text>"}`, `effects [{type, params}]`, `mask`, `blend`, `flip`, `reverse`, `freeze`, `keyframes {"opacity": [{"t":0,"v":0},{"t":"0.5s","v":1}]}`.
 
 **Text** (`drawtext`, ASS/SRT) → `captions` `{at, to, text, style, position}`.
-- `fontSize` is in editor units: `px × 90 ÷ canvas height` (1080×1920: px ÷ 21.3). Captions are usually 4.6-6.5, titles up to ~15.
+- `fontSize` is in editor units: `px × 90 ÷ canvas height` (1080×1920: px ÷ 21.3). Captions are usually 2.5-6.5, titles up to ~15.
 - `position`: `top`, `upper`, `middle`, `lower`, `bottom` or `{x, y}` in canvas px with **the center at 0**.
 - Style keys: `fontFamily`, `fontSize`, `color`, `fontWeight` (1-1000), `fontStyle`, `textAlign`, `letterSpacing`, `lineHeight`, `wrapWidth` (0-60 font sizes; `false` none), `stroke {color, width}`, `background {color, cornerRadius, paddingX, paddingY, …}` (the box, pill or button behind text), `shadow {color, blur, offsetX, offsetY}`. Put shared style in `spec.style` once.
 - `drawtext fontfile=` → upload that file and pass it in `fonts` (section 3).

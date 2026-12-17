@@ -4,7 +4,7 @@ import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readS
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const usage = 'node timing.mjs <speech.txt|speech.srt|speech.vtt|speech.json> --plan <plan.json> --seconds <source duration> [--offset <signed seconds>] [--require-words]';
+const usage = 'node timing.mjs <speech.txt|speech.srt|speech.vtt|speech.json> --plan <plan.json> --seconds <source duration> [--offset <signed seconds>] [--require-words] [--media <slot>=<seconds>[,<slot>=<seconds>…]]';
 const EPS = 1e-8;
 const frame = (seconds, fps) => Math.round(seconds * fps + 1e-6);
 const compact = (s) => s.replace(/\s+/gu, '');
@@ -175,7 +175,7 @@ function normalize(row, segment, offset) {
   return { ...cue, words };
 }
 
-function timeline(plan, seconds) {
+function timeline(plan, seconds, media = {}) {
   const { fps, cuts } = plan;
   if (![24, 25, 30, 50, 60].includes(fps) || !Array.isArray(cuts) || !cuts.length || cuts.length > 600 || !(seconds > 0 && Number.isFinite(seconds))) {
     throw new Error('Supply plan.fps (24, 25, 30, 50 or 60), 1–600 cuts and a measured source duration in seconds.');
@@ -190,19 +190,35 @@ function timeline(plan, seconds) {
   }
   let frames = 0;
   const runs = [];
-  const spans = cuts.map(({ id, from, to, speed = 1, muted = false }, i) => {
-    if (!validRange(from, to) || to > Math.min(seconds + 1e-6, 14400) || !Number.isFinite(speed) || speed < 0.01 || speed > 5 || typeof muted !== 'boolean') {
+  const spans = cuts.map(({ id, from, to, hold, media: slot = 'src', speed = 1, muted = false }, i) => {
+    // A cut on another media slot plays that video: its own length caps the range, and the source speech does not run under it.
+    const length = slot === 'src' ? seconds : Object.hasOwn(media, slot) ? media[slot] : undefined;
+    if (!(length > 0 && Number.isFinite(length))) throw new Error(`Give the measured length of media.${slot} (--media ${slot}=<seconds>) for cut ${i + 1}.`);
+    // Lengths are measured to the millisecond: half of one still lies inside the clip (compileShots MEASURED).
+    const end = length + 0.0005;
+    const other = slot === 'src' ? {} : { media: slot };
+    if (hold !== undefined) {
+      // One frame held for `hold` seconds (spec freeze): no speed, no sound.
+      const first = frame(from, fps), held = frame(hold, fps);
+      if (!validRange(from, from + hold) || to !== undefined || speed !== 1 || first >= Math.floor(end * fps + 1e-6) || held < 1 || frames + held > 14400 * fps) {
+        throw new Error(`Cut ${i + 1}: hold one frame inside the clip for at least one frame, without to or speed.`);
+      }
+      const at = frames / fps;
+      frames += held;
+      return { id, ...other, sourceIn: first / fps, sourceOut: first / fps, playedTo: first / fps, at, to: frames / fps, speed: 1, muted: true, hold: true };
+    }
+    if (!validRange(from, to) || to > Math.min(end + 1e-6, 14400) || !Number.isFinite(speed) || speed < 0.01 || speed > 5 || typeof muted !== 'boolean') {
       throw new Error(`Check source seconds, speed (0.01–5) and muted on cut ${i + 1}.`);
     }
     // Mirror compileShots + Clock + framesAtSpeed, including the final partial frame and speed cap at EOF.
-    const first = frame(from, fps), last = Math.min(frame(to, fps), Math.floor(seconds * fps + 1e-6));
+    const first = frame(from, fps), last = Math.min(frame(to, fps), Math.floor(end * fps + 1e-6));
     const sourceIn = first / fps;
-    const length = speed === 1 ? last - first : Math.min(Math.round((last - first) / speed), Math.floor(((seconds - sourceIn) / speed) * fps + 1e-6));
-    if (length < 1 || frames + length > 14400 * fps) throw new Error(`Cut ${i + 1} collapses on the frame grid or exceeds four hours of edit time.`);
+    const count = speed === 1 ? last - first : Math.min(Math.round((last - first) / speed), Math.floor(((end - sourceIn) / speed) * fps + 1e-6));
+    if (count < 1 || frames + count > 14400 * fps) throw new Error(`Cut ${i + 1} collapses on the frame grid or exceeds four hours of edit time.`);
     const at = frames / fps;
-    frames += length;
-    const span = { id, sourceIn, sourceOut: last / fps, playedTo: Math.min(seconds, sourceIn + length * speed / fps), at, to: frames / fps, speed, muted };
-    if (!muted) {
+    frames += count;
+    const span = { id, ...other, sourceIn, sourceOut: last / fps, playedTo: Math.min(length, sourceIn + count * speed / fps), at, to: frames / fps, speed, muted };
+    if (!muted && slot === 'src') {
       // Rounding a retimed cut to whole frames can play past the chosen end (5 frames at 2× play 6) or stop short.
       // Speech counts only where it is both chosen (`to` as written or on the grid) and actually played.
       const part = { ...span, until: Math.min(span.playedTo, Math.max(to, span.sourceOut)) };
@@ -226,8 +242,9 @@ function firstAfter(rows, t, key) {
   return lo;
 }
 
-export function mapTiming(input, ext, plan, seconds, offset = 0, requireWords = false) {
-  const { ids, spans, runs } = timeline(plan, seconds);
+/** media: slot → measured seconds of each other video a cut plays (plan.cuts[].media); the source is `seconds`. */
+export function mapTiming(input, ext, plan, seconds, offset = 0, requireWords = false, media = {}) {
+  const { ids, spans, runs } = timeline(plan, seconds, media);
   if (!Number.isFinite(offset)) throw new Error('Use a measured offset in seconds.');
   const { fps } = plan;
   const captions = [], unresolved = [], gaps = [], rows = [];
@@ -314,14 +331,20 @@ function main([file, ...args]) {
   const options = new Map();
   for (let i = 0; i < args.length; i++) {
     const key = args[i];
-    if (options.has(key) || !['--plan', '--seconds', '--offset', '--require-words'].includes(key)) throw new Error(usage);
+    if (options.has(key) || !['--plan', '--seconds', '--offset', '--require-words', '--media'].includes(key)) throw new Error(usage);
     if (key === '--require-words') options.set(key, true);
     else if (!args[++i] || args[i].startsWith('--')) throw new Error(usage);
     else options.set(key, args[i]);
   }
   if (!file || !options.has('--plan') || !options.has('--seconds')) throw new Error(usage);
   const plan = JSON.parse(readLocal(options.get('--plan')));
-  return mapTiming(readLocal(file), extname(file).toLowerCase(), plan, Number(options.get('--seconds')), Number(options.get('--offset') ?? 0), options.has('--require-words'));
+  const media = {};
+  for (const pair of options.get('--media')?.split(',') ?? []) {
+    const [, slot, value] = /^([A-Za-z0-9][A-Za-z0-9_-]{0,19})=(.+)$/.exec(pair.trim()) ?? [];
+    if (!slot || slot === 'src' || Object.hasOwn(media, slot) || !(Number(value) > 0)) throw new Error(usage);
+    media[slot] = Number(value);
+  }
+  return mapTiming(readLocal(file), extname(file).toLowerCase(), plan, Number(options.get('--seconds')), Number(options.get('--offset') ?? 0), options.has('--require-words'), media);
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
