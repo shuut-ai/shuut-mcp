@@ -78,7 +78,7 @@ Editor parts (names from the editor catalog; find more with `editing_style_catal
 | Outline-only text | 1 | | "hook-hollow-outline" |
 | Glow and sparkle | 2 | key lines only | "review-pink-glow", stickers "deco:sparkles" |
 | Seasonal sticker | 1 | in the frames of the line that names it | `card_add` kind "scatter" with sticker "emoji:maple-leaf" (count 1–24, default 10; width = the spread) |
-| Cursor selecting text | 1 | a blue highlight spreads left to right | `card_add` kind "select" with body (the selected words); the card carries its own blue sweep ("select-sweep") and cursor sticker, so pass neither (sticker is for scatter cards only) |
+| Cursor selecting text | 1 | a blue highlight spreads left to right | `card_add` kind "select" with body (the selected words); the card carries its own blue sweep ("select-sweep") and cursor sticker, so pass neither (sticker is for scatter cards only); `release` true when the box clears after the sweep (about 0.8 s) and the words stay |
 | Emoji | 3 | at a sentence's end | emoji stickers |
 | End card | 2 | the last 2–3 s | `text_add_end_card` layout "logo" |
 | CTA line | 3 | the last 2–4 s, the same words as the speech | caption role cta |
