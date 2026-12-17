@@ -41,6 +41,7 @@ You check a sample with frame sheets (no sound) and, with a shell, measure MP4 f
 | `export_720p` | the job was started with `export`, and this short is longer than the 1080x1920 server export takes, so its MP4 is made at 720x1280 (up to about 76 s) | say the MP4 is 720p; for 1080p the user exports from the editor at the link |
 | `hook_text_long` | the hook title did not fit two lines at the normal size | shorten it (`references/captions.md`) |
 | `hook_caption_overlap` | the hook title and a caption share the first seconds with no room apart | move one of them |
+| `handle_no_room` | every corner would cover a face, the hook, captions or burned-in subtitles, so the handle was left out | add it in the editor where it fits, or start without `hook_hold` |
 | `no_words_for_captions` | nothing was said in this short | fine for a game moment; say so for talk |
 
 ## 2. In the preview sheet (`editor_preview`, at "captions", height 480)

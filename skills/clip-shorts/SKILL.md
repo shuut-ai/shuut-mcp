@@ -47,6 +47,8 @@ Use these unless the user said otherwise; ask only when the source itself is unc
 | Layout | chosen per scene: facecam over gameplay, speaker tracking, two-person split, blurred fit | "keep the whole frame" → `layout` "fit"; "stack", "track", "split", "full" |
 | Captions | bold-pop, word by word, key words highlighted; in talk with two or more people, each speaker's lines get their own color | "Hormozi style" → `captions` `{"style": "hormozi"}`; also "pill", "one-word", "clean", "mrbeast", "none" |
 | Hook title | on, first 0-3 s, from what was said | "no title" → `hook` false |
+| Hook box all the way | off: the hook shows about 2.8 s | "keep the title up the whole clip" → `hook_hold` true (on a facecam-over-gameplay short it sits on the line between them; not with `hook` false) |
+| Channel handle | none | "put my twitch.tv/name on it" → `handle` "twitch.tv/name" (one small line all clip, top right of the gameplay, moved to another corner when it would cover a face, the hook or captions; up to 30 letters, digits and @ . _ - /, no spaces or https://) |
 | Pauses and fillers | in talk, gaps over 0.55 s shortened and filler words ("um", "uh", "음") and repeated false starts cut; game moments untouched | "keep the pauses and ums" → `trim_silence` false |
 | Transcription | with speakers and every word as said; plain transcription if that fails | "no speaker colors" → `transcriber` "fast" (no speaker colors, no speaker-following cuts). It is not faster: the default is usually quicker, so "just be quick" changes nothing here |
 | Swearing | left as said | "bleep the swearing" → `censor` "beep" (a bleep over the word, its caption letters masked like f***) |
