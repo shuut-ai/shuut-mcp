@@ -190,7 +190,8 @@ function timeline(plan, seconds, media = {}) {
   }
   let frames = 0;
   const runs = [];
-  const spans = cuts.map(({ id, from, to, hold, media: slot = 'src', speed = 1, muted = false }, i) => {
+  const spans = cuts.map((cut, i) => {
+    const { id, from, to, hold, media: slot = 'src', speed = 1, muted = false } = cut;
     // A cut on another media slot plays that video: its own length caps the range, and the source speech does not run under it.
     const length = slot === 'src' ? seconds : Object.hasOwn(media, slot) ? media[slot] : undefined;
     if (!(length > 0 && Number.isFinite(length))) throw new Error(`Give the measured length of media.${slot} (--media ${slot}=<seconds>) for cut ${i + 1}.`);
@@ -198,10 +199,12 @@ function timeline(plan, seconds, media = {}) {
     const end = length + 0.0005;
     const other = slot === 'src' ? {} : { media: slot };
     if (hold !== undefined) {
-      // One frame held for `hold` seconds (spec freeze): no speed, no sound.
+      // One frame held for `hold` seconds (spec freeze): no speed, no sound. Same rules as readCreatorPlan (shared/creatorStyle.ts): hold a number,
+      // from at most 14,400 s, muted left out or true.
       const first = frame(from, fps), held = frame(hold, fps);
-      if (!validRange(from, from + hold) || to !== undefined || speed !== 1 || first >= Math.floor(end * fps + 1e-6) || held < 1 || frames + held > 14400 * fps) {
-        throw new Error(`Cut ${i + 1}: hold one frame inside the clip for at least one frame, without to or speed.`);
+      if (typeof hold !== 'number' || !validRange(from, from + hold) || from > 14400 || to !== undefined || speed !== 1 || (cut.muted !== undefined && cut.muted !== true)
+        || first >= Math.floor(end * fps + 1e-6) || held < 1 || frames + held > 14400 * fps) {
+        throw new Error(`Cut ${i + 1}: hold one frame inside the clip for at least one frame (hold in seconds), without to or speed; a held frame is muted.`);
       }
       const at = frames / fps;
       frames += held;

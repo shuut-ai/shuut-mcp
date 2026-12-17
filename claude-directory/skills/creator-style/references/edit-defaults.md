@@ -32,7 +32,7 @@ Choose from the take (“Choose the take”): own speech or a narration carrying
 | CAP21–CAP23 | white fill; dark outline about 2.2–2.7 px where it was thick enough to measure, or a soft grey shadow | white, dark outline 1.5–3 px (stroke width about 3–4: a percent of the letter size) |
 | CAP24 plate | only on a bright, busy picture or a product name: dark translucent rounded (0.71), grey (0.76); white square labels (0.96–0.99) in the magazine kind | none |
 | CAP16 entry | a cut for 14 of 22, 24 of 33 and 8 of 11 captions; otherwise pop, rise or slide over 2–3 frames | a cut |
-| CAP09 lag (caption start against speech start) | +0.02, −0.03, −0.06 and −0.15 s; −0.41 and −0.89 s in the cards kind (few matches) | with the words or up to 0.15 s after |
+| CAP09 lag (caption start minus word start) | captions start 0.03, 0.06 and 0.15 s after their words, once 0.02 s before (CAP09 +0.03, +0.06, +0.15, −0.02); 0.41 and 0.89 s after in the cards kind (few matches) | with the words or up to 0.15 s after (lead 0 to −0.15) |
 | Opening line | the only line ahead of its speech, by 0.9–1.1 s | may lead by up to about 1 s |
 | Tail after the words | 0.03–0.37 s (0.85 in the cards kind) | 0.1–0.4 s |
 | Gap to the next caption | 0.02–0.17 s (1.13 in the cards kind) | none |
@@ -73,12 +73,12 @@ Editor parts (names from the editor catalog; find more with `editing_style_catal
 | White plate label | 1 (6+ times) | square, opacity 0.96–0.99 | "label-white-plate" |
 | Color chip, two-tier chip | 2 | a small label over a big conclusion | presets "chip-lime", "chip-black-lime"; `card_add` kind "chip" (name the label, body the conclusion, accent its color) |
 | Proof screen | 1 | a screenshot slides in from the right over 9 frames (0.3 s) | `card_add` kind "evidence" with imageMediaId |
-| Vertical text | 2 | one letter per line | "vertical-stack" |
+| Vertical text | 2 | one letter per line | "vertical-stack" for wide letters (Hangul); narrow Latin letters and digits can share a line there, so turn Latin text as one line (keyframes transform.rotate, editor-save section 8) |
 | Giant translucent title | 1 (5 times) | glyph 200–330 px, about 60 % opacity | "hook-giant-ghost" |
 | Outline-only text | 1 | | "hook-hollow-outline" |
 | Glow and sparkle | 2 | key lines only | "review-pink-glow", stickers "deco:sparkles" |
 | Seasonal sticker | 1 | in the frames of the line that names it | `card_add` kind "scatter" with sticker "emoji:maple-leaf" (count 1–24, default 10; width = the spread) |
-| Cursor selecting text | 1 | a blue highlight spreads left to right | `card_add` kind "select" with body (the selected words; the blue is fixed), text entry "select-sweep", sticker "deco:click-cursor" |
+| Cursor selecting text | 1 | a blue highlight spreads left to right | `card_add` kind "select" with body (the selected words); the card carries its own blue sweep ("select-sweep") and cursor sticker, so pass neither (sticker is for scatter cards only) |
 | Emoji | 3 | at a sentence's end | emoji stickers |
 | End card | 2 | the last 2–3 s | `text_add_end_card` layout "logo" |
 | CTA line | 3 | the last 2–4 s, the same words as the speech | caption role cta |
@@ -146,9 +146,13 @@ Defaults: music from the first frame 6–12 LU under the voice, little ducking, 
 | Several takes in one edit | a cut's media (a slot in the edit's media) | shots with their own media | `media_import_file`, then place |
 | Mirror selfie | cut flip "horizontal" | shot flip "horizontal" | `transform_flip` with axis |
 | Still or title card | cut hold (seconds; no to, no speed) | shot freeze true with in and duration | `speed_freeze_frame` with time and holdSeconds |
+| Stepped punch-in | a cue with component kind punch (a hard step: it reads as a cut) | one shot whose zoom is keys with ease (editor-save section 8) | `keyframe_add` on transform.scaleX and scaleY, then `keyframe_set_easing` |
+| White flash over a span | | white background, the shot's opacity keyed to 0; on a cut, transition "fade-white" | `element_add_shape` (white, canvas size) faded with `keyframe_add` |
+| Text turned sideways | | caption keyframes transform.rotate (90 = clockwise) | `transform_rotate` with angle |
+| Typed-in text | type entry "typewriter" | caption text_animation in "typewriter" | `text_anim_set_in` |
 | Tilt | cut rotation (degrees, −45 to 45; raise zoom a little to hide the corners) | shot rotation | `transform_rotate` with angle |
-| Shrunk frame | zoom below 1 (warns of the uncovered frame; give it a background) | zoom below 1 with a background | `frame_wrap` |
-| Speed ramp | split into cuts, each with its speed (hard boundary) | split shots | `speed_apply_curve_preset` |
+| Shrunk frame | zoom below 1 (warns of the uncovered frame; give it a background) | zoom below 1 with a background | `transform_scale` with scale below 1, and a background (`canvas_set_background`) |
+| Speed ramp | split into cuts, each with its speed (hard boundary) | split shots | `element_split` at each boundary, then `speed_set_speed` with rate per piece |
 | Caption timing | the style's type lead and hold_after (measured only) | caption at and to | `element_move` with start |
 | Proof screen sliding in | a cue with component kind inset and its media slot | an overlay with animation | `card_add` kind "evidence" |
 
