@@ -323,7 +323,7 @@ Each line: how to judge, then a common mistake. U = also on the UGC research scr
 - **TXT10 Most text at once.** density. Mistake: a filmed sign.
 - **TXT11 Text area share.** Area of text boxes. Mistake: plate area as text.
 - **TXT12 Entry trigger.** Cut, onset, word or action at the entry. Mistake: coincidence; check sync.
-- **TXT13 Filmed text (signs, packaging).** role scene, also a formula or pattern inside a background graphic; never rebuild it as text. Mistake: copying package text or a formula pattern as a caption.
+- **TXT13 Filmed text (signs, packaging).** role scene, also a formula or pattern inside a background graphic; never rebuild it as text. A row with role_was "scene" (pair measurements from reverseproc-2026.12.18.12) was read as filmed text, but the pair found it missing from the clean and inside an added text layer, so its role is now caption, title or label: rebuild it like other added text. Mistake: copying package text or a formula pattern as a caption.
 - **TXT14 Font substitute approval.** Creator's yes for a catalog substitute. Mistake: approval for one role used for all.
 - **TXT15 Mixed scripts.** Hangul, Latin, digits, emoji in one line. Mistake: a font without the glyphs.
 
