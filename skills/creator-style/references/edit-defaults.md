@@ -73,7 +73,7 @@ Editor parts (names from the editor catalog; find more with `editing_style_catal
 | White plate label | 1 (6+ times) | square, opacity 0.96–0.99 | "label-white-plate" |
 | Color chip, two-tier chip | 2 | a small label over a big conclusion | presets "chip-lime", "chip-black-lime"; `card_add` kind "chip" (name the label, body the conclusion, accent its color) |
 | Proof screen | 1 | a screenshot slides in from the right over 9 frames (0.3 s) | `card_add` kind "evidence" with imageMediaId |
-| Vertical text | 2 | one letter per line | "vertical-stack" for wide letters (Hangul); narrow Latin letters and digits can share a line there, so turn Latin text as one line (keyframes transform.rotate, editor-save section 8) |
+| Vertical text | 2 | one letter per line | "vertical-stack" for wide letters (Hangul); narrow Latin letters and digits can share a line there, so turn Latin text as one line (keyframes transform.rotate, editor-save section 9) |
 | Giant translucent title | 1 (5 times) | glyph 200–330 px, about 60 % opacity | "hook-giant-ghost" |
 | Outline-only text | 1 | | "hook-hollow-outline" |
 | Glow and sparkle | 2 | key lines only | "review-pink-glow", stickers "deco:sparkles" |
