@@ -20,7 +20,7 @@ Replace example IDs and facts. Per edit: unique key, name, source (confirmed vid
 
 ## Catalog categories
 
-Categories: transition, effect, mask, blend, filter, adjust, caption_in, caption_out, layer_in, layer_out, sound, sticker, text_preset, caption_style, caption_template, pack, font. Example: category font, query “한글 700”. A purpose word in the query (가격, 순위, 후기, 훅, cta) lists reels text looks of that kind first. Read each field path; an example is a partial value for its parent, not a whole plan. A verified family must also cover the glyphs used.
+Categories: transition, effect, mask, blend, filter, adjust, caption_in, caption_out, motion_caption, layer_in, layer_out, sound, sticker, text_preset, caption_style, variety_caption, simple_caption, caption_template, title_scene, pack, font. Example: category font, query “한글 700”. A purpose word in the query (가격, 순위, 후기, 훅, cta) lists reels text looks of that kind first. Read each field path; an example is a partial value for its parent, not a whole plan. A verified family must also cover the glyphs used.
 
 ## Public effect packs
 
