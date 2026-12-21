@@ -7,8 +7,8 @@ description: Make voice-overs, multi-speaker dialogue, background music and soun
 
 Answer the user in their language.
 
-1. Call `voices_list` to choose a voice (and the model it belongs to). It also lists which models take `emotion` and `pace`, and the user's own cloned voices (ids starting with `vc_`).
-2. Call `generate_audio` with mode "speech" and `text`; each line becomes one audio file. For two to four speakers use mode "dialogue" with `turns`.
+1. Call `voices_list` to choose a voice (and the model it belongs to). Without a voice, shuut reads with Adam on elevenlabs/flash-v2.5, the default model. It also lists which models take `emotion` and `pace`, and the user's own cloned voices (ids starting with `vc_`).
+2. Call `generate_audio` with mode "speech" and `text`; each line becomes one audio file (see “Direct the reading” for pauses and stress). For two to four speakers use mode "dialogue" with `turns`.
 3. For music or sound effects use mode "music" or "sfx" with a `prompt` and `seconds`, or pass a `video` to score that video (the result follows the video's length; leave out `seconds` and `loop` then). With a `video`, the sfx result is that video with the sound added (MP4).
 4. The call charges at once; only when the user asks for the price first or sets a budget, make it with `dry_run: true` before (see the price-check skill). The `generate_audio` description states the current line, character and length limits; a length outside the range is fitted to the nearest allowed length and the quote shows `requested_seconds` and `seconds_adjusted`.
 5. Call `jobs_wait`; audio is usually ready in under a minute.
@@ -18,6 +18,22 @@ Example arguments for `generate_audio`:
 ```json
 { "mode": "music", "prompt": "Warm lo-fi instrumental for a skincare ad", "seconds": 20, "idempotency_key": "music-1" }
 ```
+
+Example arguments for `generate_audio`:
+
+```json
+{ "mode": "speech", "text": "Meet the new serum. <break time=\"0.5s\"/> It sinks in fast!!!", "idempotency_key": "voice-1" }
+```
+
+## Direct the reading
+
+The default model elevenlabs/flash-v2.5 (and elevenlabs/flash-v2.5-myvoice, the default for cloned voices) reads what is in `text`:
+
+- End a sentence with "!!!" to shout it; "!!" barely changes it.
+- `<break time="0.8s"/>` adds a pause, up to 3 s.
+- `pace` 0.8-1.2 speeds it up or slows it down (a faster `pace` is read at 1.2).
+- Write numbers as usual. In Korean text shuut writes them out as they are read (1,000원 → 천 원, 3가지 → 세 가지) before Flash reads them.
+- Audio tags in brackets such as [whispers] or [laughs] are removed, because Flash would read the tag's name aloud. To whisper or use tags, pass `model` "elevenlabs/v4-tts" and put the tag before the words (or set `emotion`); that model ignores `<break>`.
 
 ## Related tools
 
