@@ -21,7 +21,7 @@ Example arguments for `generate_video`:
 { "prompt": "The camera slowly pushes in as steam rises from the cup", "first_frame": "<image_file_id>", "seconds": 5, "idempotency_key": "cup-video-1" }
 ```
 
-For a multi-shot film from a shot list, use `director_create` (`plan_write` with kind director drafts the shot list for free); to compare takes cheaply, make 480p drafts with `draft: true` and finalize only the chosen one with `director_finalize` (within 14 days, same take). For several clips at once, use `generate_video_batch` (see the batch skill). shuut expands a short prompt for the model; when you send an exact, detailed prompt (for example to Seedance) and want it used word for word, pass `enhance: false`.
+For a multi-shot film from a shot list, use `director_create` (`plan_write` with kind director drafts the shot list for free); to compare takes cheaply, make 480p drafts with `draft: true` and finalize only the chosen one with `director_finalize` (within 14 days, same take). For several clips at once, use `generate_video_batch` (see the batch skill). shuut expands a short prompt for the model; when you send an exact, detailed prompt (for example to Seedance) and want it used word for word, pass `enhance: false`. To reuse the same person or place across films (not in ChatGPT: use the shuut Cinema Studio in the browser there), save its image once with `director_library` (action save: the image file_id, a name, kind cast or place; for a cast, use face or outfit); action list returns its file_id and, for a cast, use face or outfit only when set, to put into `director_create` references (kind person or place, the same name). Faces must be the user's own or with permission.
 
 Other ways to start a video:
 

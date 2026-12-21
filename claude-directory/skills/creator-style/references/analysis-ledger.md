@@ -329,7 +329,7 @@ Each line: how to judge, then a common mistake. U = also on the UGC research scr
 - **CAP15 Latin capitals.** All caps in Latin captions. U. Mistake: Korean text has no case.
 - **CAP16 Entry motion.** none, fade, pop, rise, slide, type. U. Mistake: a cut-in as pop.
 - **CAP17 Exit motion.** Same words for the exit. Mistake: assuming exit mirrors entry.
-- **CAP18 Font family.** Candidates only; verify with an editable source or the creator. Mistake: saving the top candidate as verified.
+- **CAP18 Font family.** Candidates only; verify with an editable source or the creator. Mistake: saving the top candidate as verified. A catalog candidate applies as saved with a font_candidate check, but stays a candidate until the user confirms it.
 - **CAP19 Weight.** Candidate weight. Mistake: stroke makes text look heavier.
 - **CAP20 Size.** cap height and font_size_est (canvas /90). U. Mistake: pixel cap height is not font size.
 - **CAP21 Text color.** style color. U. Mistake: color under a tint.
@@ -548,7 +548,7 @@ One row per shot, the same field names as the shot rows of `editing_reference_ge
 
 ## From ledger to recipe
 
-Save after every reference has a filled ledger. `evidence[].trait` is the ledger ID; the observation carries the value, the reference numbers and seconds; confidence is agreeing references ÷ references (XRF01). Fill structured fields where a recipe field exists (the recipe column) and keep the rest in evidence and rules. Put repeated items first; the recipe holds 100 evidence rows and 12,000 bytes. Items with no value go to missing.
+Save after every reference has a filled ledger. `evidence[].trait` is the ledger ID; the observation carries the value, the reference numbers and seconds; confidence is agreeing references ÷ references (XRF01). Fill structured fields where a recipe field exists (the recipe column) and keep the rest in evidence and rules. Put repeated items first, keep one or two strongest rows per trait with short observations (about 80 characters) and about 40 rows total; the recipe holds 100 evidence rows and 12,000 bytes, and over budget the server drops evidence rows only (same-trait duplicates, then lower confidence, then later rows; at least one remains) and reports `evidence_trimmed`. Spend the budget on rules, beats, type and components first. Items with no value go to missing.
 
 ```json
 {"evidence":[
