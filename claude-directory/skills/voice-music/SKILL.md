@@ -12,6 +12,7 @@ Answer the user in their language.
 3. For music or sound effects use mode "music" or "sfx" with a `prompt` and `seconds`, or pass a `video` to score that video (the result follows the video's length; leave out `seconds` and `loop` then). With a `video`, the sfx result is that video with the sound added (MP4).
 4. The call charges at once; only when the user asks for the price first or sets a budget, make it with `dry_run: true` before (see the price-check skill). The `generate_audio` description states the current line, character and length limits; a length outside the range is fitted to the nearest allowed length and the quote shows `requested_seconds` and `seconds_adjusted`.
 5. Call `jobs_wait`; audio is usually ready in under a minute.
+6. Show the result. Apps that show shuut's result card under the call (ChatGPT, claude.ai, Claude Desktop) play the audio there: do not paste its URL or ask the user to open it; give the URL only when the user wants to save the file. Elsewhere, share `outputs[].url`. To put the audio under a video, make a face speak it or edit it, pass its `file_id` to that tool (`editor_save`, `avatar_video_create`); never download it and upload it again. Mix voice, music and clips in Edit Studio (`editor_save`, editor-save skill), never by downloading them to ffmpeg or code; local tools are only for files that exist only on the user's device, a local render the user asks for, or a video the user won't save to the Edit Studio (offer to render it locally and hand over the file).
 
 Example arguments for `generate_audio`:
 

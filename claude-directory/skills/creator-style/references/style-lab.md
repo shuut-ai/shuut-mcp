@@ -2,6 +2,19 @@
 
 Work from the creator's approved references. Your model makes the decisions. shuut supplies measurements and editable tracks. Keep evidence lean enough to use on the next video, rather than storing a playback script for the last one.
 
+**Read this when** you study a reference (“Reconstruct editing decisions” in [SKILL.md](../SKILL.md)), choose treatments for a new source, review an edit or replace one part of it (worked replacements at the end).
+
+## What to compare in each reference
+
+Pair what you see with these measurements:
+
+- **Story and persuasion.** What the viewer knows before the hook; the promise, question or gap; when it resolves; when a product first becomes legible versus first gets named or used; which demonstration earns a claim; how the CTA follows it. Track pauses kept for anticipation, visual resets, jokes and counterexamples. An edit's presence does not prove it increased conversion.
+- **Cut grammar.** Log source and edit clocks separately. Compare shot lengths (median, range and bursts), jump cuts, cut-on-action, voice leading or trailing the picture, the zoom's resting point and target, direction, speed, hold, transitions and intentional silence. Distinguish camera movement from a digital push. Anchor effects to a syllable, beat, contact, reveal or reaction, not a percentage of a new video's duration.
+- **Type.** Separate filmed lettering, baked captions, spoken captions, opening headline, keyword, label, proof and CTA. Measure ink box, line count, cap height, baseline/gap, tracking, alignment, wrap breaks, weight, face, fills, stroke, shadow, plate, highlight and entry/exit. Pixel cap height is not font size. Compare distinctive glyphs in every script at matching scale. A font score, OCR or a look-alike is not verification: verify against an editable source, font metadata or the creator. If unresolved, name the role and ask for the exact family, weight, style or licensed file; never silently substitute.
+- **Layers.** Identify foreground, background, insert, pointer, sticker, proof card, price, highlight, matte and sound as separate editable items. Record which share a trigger, enter/exit delay, occlusion order, pivot, path, scale, overshoot, hold and transparency. Normalize pixel boxes by the measured raster dimensions, not the small sheet. Record what happens when the subject or text moves into the usual spot.
+- **Sound.** Match onsets to frames; look for speech, room tone, cuts, beat changes, musical phrasing, ducking, accents and release tails. RMS or a quiet window alone does not identify a word, retake or safe silence. No audio means a visual plan, not invented dialogue.
+- **Across references.** Separate stable choices from one-off launch details. Save a conditional rule only with a concrete trigger and counterexample. For mixed accounts keep independent recipes. With one reference label uncertain generalizations. Preserve the creator's own choices over population averages.
+
 ## Make a scene ledger, not a bag of adjectives
 
 Use one row per change in meaning, not just per camera cut. Keep the working table in the private session. Use local numbers for each reference; don't put source identifiers, media, quotations or subject details into a saved style.

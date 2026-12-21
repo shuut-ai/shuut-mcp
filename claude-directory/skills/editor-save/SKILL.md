@@ -11,7 +11,7 @@ Answer the user in their language.
 
 In ChatGPT, if `editor_save` is not among your shuut tools even after a tool search (that app can still have an older shuut tool list), say in one line that saving to the shuut editor is not available in this app yet, give the user the result link, and stop here.
 
-1. Upload this video's source and font files to the user's own shuut account (`media_upload`); use the `upload_id`s right away, while the bytes are still arriving.
+1. Shuut results go in by `file_id`; upload the other source and font files to the user's own shuut account (`media_upload`) and use the `upload_id`s right away.
 2. Call `editor_save` with `name`, `key` (the final output path), `media`, `fonts`, `spec` (or `ffmpeg` with the commands you ran — see "Made with ffmpeg"), the final render as `reference` and an `idempotency_key`.
 3. Give the user `open_url` in one line, with where it was saved.
 4. Next time the same video changes, save again with the same `project_id` (or the same `key`): the project is updated, not duplicated.
@@ -20,7 +20,9 @@ In ChatGPT, if `editor_save` is not among your shuut tools even after a tool sea
 
 Auto-save is a setting of the user's shuut account. It is on by default, and the user turns it off or on in the shuut settings at https://shuut.ai/account#apps; `editor_save` checks it on every save. The project is private to the user's account (or the team folder they chose); saving never posts, shares or sends the video to anyone else.
 
-- **Auto-save on**: after you give the user a finished or edited video (also cut with ffmpeg or another local tool), save it with `editor_save`.
+**Edit Studio or local tools.** A video made from shuut results (a reel, an ad, a voice-over clip) is built and changed here from the start: put the results' `file_id`s in `media` and your edit in `spec`, render with `editor_export`, and change it with `editor_run` or, without the plan tools (ChatGPT), `spec_patch` (section 5). Never download results to cut, mix or render them with ffmpeg or code in a shell or sandbox and save afterward: the project would hold copies and a render instead of the edit. Local tools are only for files that exist only on the user's device, a local render the user asks for (save that final video as below), or a video the user won't save to the Edit Studio (auto-save is off and they said no, or they said not to save): nothing can be saved here then, so offer to render it locally with a shell or code sandbox and hand over the file; without one, say the video needs saving to the Edit Studio.
+
+- **Auto-save on**: after you give the user a finished or edited video (also cut with ffmpeg or another local tool), save it with `editor_save`. A video you build here from results is saved as you build it.
 - **Auto-save off**: `editor_save` refuses with autosave_off and saves nothing. Ask the user once whether to save this video to the Edit Studio; if they say yes, call `editor_save` again with `user_requested: true`. Do not ask again for the same video.
 - The user said not to save to shuut (in this conversation or for this video), or their own instructions say not to auto-save to shuut: don't save, whatever the setting. Their word in this conversation comes first.
 - The user asked to save a video: save it and its later versions with `user_requested: true`.

@@ -2,9 +2,44 @@
 
 One ledger per reference reel: 372 items in 23 axes plus one shot ledger row per shot. It goes deeper than shuut's UGC research screen (hook type, levers, scenes, A/B roll, beat and word cuts, product exposure, caption look) and adds the creator's own axes: USP, hook, nudge, mood, composition, staging, captions, component style, music, sound effects, narration and the small touches. `editing_style_catalog` with `schema` "ledger" returns the same items as compact rows (`page` 1 onward, follow next_page) for hosts that cannot open this file. Item rows there read `id|name|basis|value|source|recipe|U`.
 
+**Read this when** you fill the ledger for a reference (“Reconstruct editing decisions” in [SKILL.md](../SKILL.md)). Read only the parts you need. With file access, by line range:
+
+| Part | Lines |
+|---|---|
+| How to fill it; reading the measurements (the `derived` row, text and overlay rows); reading chance | 40–86 |
+| Items: how to read an item line | 87–90 |
+| FMT Format and metadata | 91–109 |
+| STO Scene structure | 110–132 |
+| HOK Hook (0–3 s) | 133–165 |
+| USP Message and persuasion | 166–188 |
+| CTA Nudge and call to action | 189–207 |
+| MOD Mood and tone | 208–226 |
+| CMP Composition | 227–245 |
+| CAM Camera and staging | 246–265 |
+| CUT Cut grammar | 266–298 |
+| PAC Pacing | 299–312 |
+| CAP Spoken captions | 313–348 |
+| TXT On-screen text (headline, label, keyword, proof, CTA) | 349–366 |
+| CPN Components (layers on top) | 367–388 |
+| COL Color and grading | 389–407 |
+| BGM Background music | 408–424 |
+| SFX Sound effects | 425–436 |
+| VOX Speech and narration | 437–458 |
+| PRD Product exposure | 459–477 |
+| PPL People on camera | 478–488 |
+| END Ending | 489–501 |
+| SAF Platform, safety and accessibility | 502–511 |
+| XRF Across references | 512–520 |
+| PAR Clean to final pair | 521–533 |
+| Shot ledger | 534–548 |
+| From ledger to recipe | 549–563 |
+| UGC vocabulary | 564–582 |
+
+Without file access, `get_workflow_instructions` returns each part as its own section: references/analysis-ledger.md, then this file's headings in order (an axis: its three letters and name, for example “FMT Format and metadata”).
+
 ## How to fill it
 
-1. Measure first (“Gather timed evidence”). On page 1 read the `derived` row before the raw rows. Read the shot sheet (sheet "shots") for one tile per shot and the hook sheet (sheet "hook") for 0–3 s in quarter seconds. If the derived row has `trimmed` (warning derived_trimmed), those keys did not fit one page: read the same facts from the rows (kind shot, onset_info, pair_*) or judge the item as seen. A dotted key (pair.units, look.palette) is only that part, the rest of its piece is still there, and a group read together (grade curves, zoom share and max) goes whole. pair.units is only the derived row's own glossary: the pair fields' meanings are in the creator-style skill (Learn from a clean→final pair) and editor-save.
+1. Measure first (“Gather timed evidence” in [SKILL.md](../SKILL.md)). On page 1 read the `derived` row before the raw rows. Read the shot sheet (sheet "shots") for one tile per shot and the hook sheet (sheet "hook") for 0–3 s in quarter seconds. If the derived row has `trimmed` (warning derived_trimmed), those keys did not fit one page: read the same facts from the rows (kind shot, onset_info, pair_*) or judge the item as seen. A dotted key (pair.units, look.palette) is only that part, the rest of its piece is still there, and a group read together (grade curves, zoom share and max) goes whole. pair.units is only the derived row's own glossary: the pair fields' meanings are in the creator-style skill (“Learn from a clean→final pair” in [clean→final pairs](clean-final.md)) and editor-save.
 2. Fill the shot ledger for every shot, then the axes in order. Each item gets a value and the basis you actually used:
    - **m measured**: a value in the measurement (summary, rows, derived, text and overlay row keys). Copy it; never round it into a rule.
    - **s seen**: you judged it from sheet tiles at known times. Name the tile times. One frame cannot show motion, a sound or a transition's length.
@@ -16,6 +51,8 @@ One ledger per reference reel: 372 items in 23 axes plus one shot ledger row per
 6. Never record identities, physical traits, gender or age, quotes, handles, source IDs or URLs in a saved style. Use local reference numbers (1, 2, 3) and seconds.
 
 ## Reading the measurements
+
+Page 1 starts with a `derived` row: shot lengths and pace, cuts against onsets with their `chance`, the first three seconds, accent cadence, caption profile, speech proxy, density, text signals (price, CTA, ad disclosure), energy and ending. Read it before the raw rows; text and overlay rows also carry band, lines, dwell, reading speed, entry, exit and how far an overlay travels. For more pictures call `editing_evidence_get` with `job_id` and `sheet` "shots" (one tile per shot, to label every shot) or "hook" (0–3 s in quarter seconds); one picture per call.
 
 Derived row keys (`kind` "derived", page 1; every value has a basis, a rate reads hit, of, ratio and chance):
 
