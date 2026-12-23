@@ -25,7 +25,7 @@ Image generation, video generation and image/video editing with GPT Image, Nano 
 - **Developer API**: for your own code there is also a REST API with API keys — docs at https://shuut.ai/developers, OpenAPI at https://shuut.ai/v1/openapi.json. It uses the same balance and prices as the MCP server
 - **Skills**: 19 step-by-step workflows (`skills/`), also served by the server itself
 - **Subagents**: 2 helpers (Ad director, Variant runner) for Claude Code, GitHub Copilot CLI, VS Code, Cursor and Codex; the ones that spend make the job right away, or quote with `dry_run` first and create only after you approve the price when you ask to see it or set a budget
-- **One folder for every host**: this repository's root is the plugin (Claude Code, GitHub Copilot CLI, VS Code agent plugins, Cursor, Gemini CLI, Codex)
+- **One repository for every host**: the root is the plugin (Claude Code, GitHub Copilot CLI, VS Code agent plugins, Cursor, Gemini CLI); Codex installs the same skills and hooks from `.agents/plugins/shuut/`
 - This repository is generated from the shuut source; edits here are overwritten.
 
 ## Install

@@ -8,7 +8,7 @@
       "name": "shuut",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./.agents/plugins/shuut"
       },
       "policy": {
         "installation": "AVAILABLE",
