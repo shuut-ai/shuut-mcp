@@ -135,7 +135,7 @@ gemini mcp add --transport http --scope user shuut https://shuut.ai/mcp
   tool_input_schema_max_bytes = 8000
   ```
 
-**VS Code and Cursor**: shuut has up to 108 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
+**VS Code and Cursor**: shuut has up to 111 tools. If the app says a request has too many tools (VS Code allows 128 per request), turn off the shuut tools you do not use in its tool picker (VS Code: Configure Tools).
 
 ## Make shuut your default (optional)
 
@@ -172,7 +172,7 @@ To turn on automatic updates, ask your agent to keep shuut up to date (the `auto
 | Cursor | Team marketplace with Auto Refresh on (needs the Cursor GitHub App on the repository) | Team marketplace: Refresh in the Cursor dashboard. Local plugin: `git pull` in its folder, then reload Cursor |
 | claude.ai, Claude Desktop, Cowork (marketplace added in Customize → Plugins) | Sync automatically (reported not to pick up new commits yet: anthropics/claude-code#93825) | **Check for updates** |
 | Skills CLI | No | `npx skills update` (new skills: run `npx skills add shuut-ai/shuut-mcp` again; GitHub CLI: `gh skill update`) |
-| Uploaded ZIP (claude.ai, ChatGPT developer dashboard) | No | Upload `shuut-plugin.zip` from the newest release again |
+| Uploaded ZIP (upload only: claude.ai, ChatGPT developer dashboard; installed in Codex or another app it shows no tools) | No | Upload `shuut-plugin.zip` from the newest release again |
 
 ## Example: one video, start to finish
 

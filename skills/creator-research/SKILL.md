@@ -29,7 +29,7 @@ Example arguments for `ugc_search_videos`:
 ## Another creator (경쟁 크리에이터 분석)
 
 - In the library: `ugc_find_creators` with `q` (their handle or name), then `ugc_get_creator` with `platform` and `handle`: followers, median and top views, monthly trend, brands and top videos. Open their top videos as above.
-- Not in the library: ask for links to 3-10 of their videos and whether the user may use them for this study (public is not permission). With that confirmation, measure their editing (cuts, captions, sound; no view counts) as in the creator-style skill, “Gather timed evidence”, or get a report on one video up to 60 s with `reverse` with `action` "start", `level` "report", `url`, `rights_confirmed` and a new `idempotency_key` (then `action` "get" with the `job_id` until done; not in ChatGPT). Each measured video and each report counts toward one daily video limit (by default 3 a day, 10 on Ultra), so spread more videos over days.
+- Not in the library: ask for links to 3-10 of their videos and whether the user may use them for this study (public is not permission). With that confirmation, measure their editing (cuts, captions, sound; no view counts) as in the creator-style skill, “Gather timed evidence”, or get a report on one video up to 60 s with `reverse` with `action` "start", `level` "report", `url`, `rights_confirmed` and a new `idempotency_key` (then `reverse_get` with the `job_id` until done; not in ChatGPT). Each measured video and each report counts toward one daily video limit (by default 3 a day, 10 on Ultra), so spread more videos over days.
 - Never download another creator's videos to repost them; a remake must be the user's own new video.
 
 ## Hooks, captions and hashtags (훅 패턴·해시태그)
@@ -45,7 +45,7 @@ Example arguments for `ugc_search_videos`:
 
 ## Remake a reference video (이 영상처럼 만들어 줘)
 
-- `reverse` with `action` "start", the post's `url` (or a `file_id`), `rights_confirmed` once the user confirms they may use it as a reference, and a new `idempotency_key`: `level` "full" (the default) rebuilds a video up to 60 s as an editable project the user then changes into their own; "report" only describes it. Then `action` "get" with the `job_id` and `wait_seconds` 25 until it is done. Free, a few a day; not in ChatGPT. For a TikTok or Instagram link, look it up in the library first (“Why one video worked”).
+- `reverse` with `action` "start", the post's `url` (or a `file_id`), `rights_confirmed` once the user confirms they may use it as a reference, and a new `idempotency_key`: `level` "full" (the default) rebuilds a video up to 60 s as an editable project the user then changes into their own; "report" only describes it. Then `reverse_get` with the `job_id` and `wait_seconds` 25 until it is done. Free, a few a day; not in ChatGPT. For a TikTok or Instagram link, look it up in the library first (“Why one video worked”).
 - From the library instead: `ugc_get_video` returns `make_similar`, a draft scene plan for `director_create` (paid) to write the user's own version.
 - The result must not infringe the source: before posting, the people, words and footage that are not the user's are replaced with their own.
 
