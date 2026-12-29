@@ -11,7 +11,7 @@ A 2D animated film uses the sizes, angles and cuts below, but no lens numbers, o
 | wide | where we are, who stands where, a body in its space | faces cannot be read |
 | medium (waist up) | talk, what the hands do | a film of only mediums looks flat |
 | close-up | a decision, a reaction, the strongest beat | save it for those |
-| insert | a clue, a hand, the object the story turns on | usually 1.5-2 s, up to 3 s when a hand has to finish an action; show the place first, except in the opening hook |
+| insert | a clue, a hand, the object the story turns on | usually 2 s, up to 3 s when a hand has to finish an action; show the place first, except in the opening hook |
 
 A new place or time opens wide, then tightens as the pressure rises. The very first shot of the film may be closer.
 
